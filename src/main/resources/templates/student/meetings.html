@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-meetings', ~{::section})}">
+<body>
+<section>
+    <div th:if="${project == null}" class="surface-card p-4 text-center">
+        <p class="small text-muted mb-2">Form a project team first to schedule supervision meetings.</p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to My Team</a>
+    </div>
+
+    <div th:if="${project != null}" class="row g-4">
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Request Supervision Meeting</h2>
+                        <span class="text-muted small">Monday–Friday · ~30 minutes recommended</span>
+                    </div>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/student/meetings/request}" method="post" data-loading-form>
+                        <input type="hidden" name="projectId" th:value="${project.id()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Meeting Date (Mon–Fri) *</label>
+                            <input type="date" name="meetingDate" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Start Time *</label>
+                                <input type="time" name="startTime" class="form-control form-control-sm" value="10:00" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">End Time *</label>
+                                <input type="time" name="endTime" class="form-control form-control-sm" value="10:30" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Campus Room / Location</label>
+                            <input type="text" name="location" class="form-control form-control-sm" placeholder="e.g., CS Staff Office 204">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Online Meeting URL (Optional)</label>
+                            <input type="url" name="onlineMeetingUrl" class="form-control form-control-sm" placeholder="https://meet.dbu.edu.et/...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Agenda *</label>
+                            <textarea name="agenda" rows="3" class="form-control form-control-sm" required
+                                      placeholder="Review SRS chapter, architecture diagram, and API prototype"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Submit Meeting Request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Supervision History &amp; Attendance</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Date &amp; Time</th>
+                            <th>Advisor &amp; Agenda</th>
+                            <th>Notes &amp; Follow-up</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(meetings)}">
+                            <td colspan="4" class="text-center text-muted py-4">No supervision meetings recorded yet.</td>
+                        </tr>
+                        <tr th:each="m : ${meetings}">
+                            <td class="tabular-nums small">
+                                <div class="fw-semibold" th:text="${#temporals.format(m.meetingDate(), 'yyyy-MM-dd')}">Date</div>
+                                <div class="text-muted" th:text="${m.startTime() + ' – ' + m.endTime()}">10:00</div>
+                                <div class="text-muted" th:text="${m.location() != null ? m.location() : 'Online'}">Loc</div>
+                            </td>
+                            <td class="small">
+                                <div class="fw-semibold" th:text="${m.advisorName()}">Advisor</div>
+                                <div class="text-muted" th:text="${m.agenda()}">Agenda</div>
+                            </td>
+                            <td class="small">
+                                <div th:if="${m.meetingNotes() != null}" th:text="${m.meetingNotes()}">Notes</div>
+                                <div th:if="${m.followUpActions() != null}" class="text-primary mt-1" th:text="${'Follow-up: ' + m.followUpActions()}">Action</div>
+                                <div th:each="att : ${m.attendanceList()}" class="text-muted" style="font-size: 0.74rem;">
+                                    <span th:text="${att.studentName() + ': ' + att.status()}">Att</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="${m.status().name() == 'COMPLETED' ? 'status-success' : (m.status().name() == 'CANCELLED' ? 'status-danger' : 'status-info')}"
+                                      th:text="${m.status()}">CONFIRMED</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

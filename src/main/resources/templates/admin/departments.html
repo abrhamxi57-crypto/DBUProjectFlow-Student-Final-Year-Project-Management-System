@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-departments', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">College of Computing Departments</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Department Name</th>
+                            <th>Team Formation Deadline</th>
+                            <th>Active</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="dept : ${departments}">
+                            <td class="code-text fw-semibold" th:text="${dept.code}">CS</td>
+                            <td>
+                                <div class="fw-medium" th:text="${dept.name}">Computer Science</div>
+                                <div class="small text-muted" th:text="${dept.description}">Desc</div>
+                            </td>
+                            <td colspan="3">
+                                <form th:action="@{/admin/departments/{id}(id=${dept.id})}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                    <input type="date" name="teamFormationDeadline" class="form-control form-control-sm" style="width: 155px;"
+                                           th:value="${dept.teamFormationDeadline != null ? #temporals.format(dept.teamFormationDeadline, 'yyyy-MM-dd') : ''}">
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" name="active" value="true" th:checked="${dept.active}">
+                                        <label class="form-check-label small">Active</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Registered Academic Programs</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Program Name</th>
+                            <th>Department</th>
+                            <th>Level</th>
+                            <th>Duration</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${programs}">
+                            <td class="code-text fw-semibold" th:text="${p.code}">BSC-CS</td>
+                            <td th:text="${p.name}">BSc in Computer Science</td>
+                            <td class="small" th:text="${p.department.code + ' · ' + p.department.name}">CS</td>
+                            <td class="small" th:text="${p.degreeLevel}">BSc</td>
+                            <td class="tabular-nums small" th:text="${p.durationYears + ' Years'}">4 Years</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Add Academic Program</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/admin/programs}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Department *</label>
+                            <select name="departmentId" class="form-select form-select-sm" required>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}">Dept</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Program Code *</label>
+                            <input type="text" name="code" class="form-control form-control-sm" required placeholder="e.g., BSC-AI">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Program Name *</label>
+                            <input type="text" name="name" class="form-control form-control-sm" required placeholder="BSc in Artificial Intelligence">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Degree Level</label>
+                                <input type="text" name="degreeLevel" class="form-control form-control-sm" value="BSc" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Duration (Years)</label>
+                                <input type="number" name="durationYears" min="1" max="7" class="form-control form-control-sm" value="4" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Create Program</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

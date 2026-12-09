@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-audit', ~{::section})}">
+<body>
+<section>
+    <div class="surface-card">
+        <div class="surface-card-header flex-wrap">
+            <div>
+                <h2 class="h6 fw-semibold mb-0">Audit Log Ledger</h2>
+                <span class="text-muted small">Tamper-evident record of security, role, and workflow state transitions</span>
+            </div>
+            <form th:action="@{/admin/audit-logs}" method="get" class="d-flex gap-2">
+                <input type="text" name="q" th:value="${q}" class="form-control form-control-sm" style="width: 240px;" placeholder="Filter actor, action, or details...">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Details</th>
+                    <th>Source IP</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${logsPage.content.isEmpty()}">
+                    <td colspan="6" class="text-center text-muted py-4">No audit entries matched your query.</td>
+                </tr>
+                <tr th:each="log : ${logsPage.content}">
+                    <td class="tabular-nums small text-muted" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}">Timestamp</td>
+                    <td class="small fw-medium" th:text="${log.actorEmail != null ? log.actorEmail : 'System'}">Actor</td>
+                    <td><span class="status-tag status-info" th:text="${log.action}">ACTION</span></td>
+                    <td class="code-text" th:text="${log.entityType + (log.entityId != null ? ' #' + log.entityId : '')}">Entity</td>
+                    <td class="small" th:text="${log.details}">Details</td>
+                    <td class="code-text text-muted" th:text="${log.ipAddress != null ? log.ipAddress : '—'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top d-flex justify-content-between align-items-center" th:if="${logsPage.totalPages > 1}">
+            <span class="small text-muted tabular-nums"
+                  th:text="${'Page ' + (logsPage.number + 1) + ' of ' + logsPage.totalPages}">Page 1</span>
+            <div class="btn-group btn-group-sm">
+                <a class="btn btn-outline-secondary" th:classappend="${logsPage.first ? 'disabled' : ''}"
+                   th:href="@{/admin/audit-logs(q=${q},page=${logsPage.number - 1})}">Previous</a>
+                <a class="btn btn-outline-secondary" th:classappend="${logsPage.last ? 'disabled' : ''}"
+                   th:href="@{/admin/audit-logs(q=${q},page=${logsPage.number + 1})}">Next</a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-years', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Academic Years</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Year Code</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ay : ${academicYears}">
+                            <td class="code-text fw-semibold" th:text="${ay.yearCode}">2025/2026</td>
+                            <td class="tabular-nums small" th:text="${#temporals.format(ay.startDate, 'yyyy-MM-dd')}">2025-09-15</td>
+                            <td class="tabular-nums small" th:text="${#temporals.format(ay.endDate, 'yyyy-MM-dd')}">2026-07-15</td>
+                            <td>
+                                <span th:if="${ay.currentYear}" class="status-tag status-success">Current Cycle</span>
+                                <span th:unless="${ay.currentYear}" class="status-tag status-neutral">Archived / Upcoming</span>
+                            </td>
+                            <td>
+                                <form th:if="${!ay.currentYear}" th:action="@{/admin/academic-years/{id}/activate(id=${ay.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Set Current</button>
+                                </form>
+                                <span th:if="${ay.currentYear}" class="small text-muted">Active</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Semesters</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>Semester</th>
+                            <th>No.</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${semesters}">
+                            <td class="code-text" th:text="${s.academicYear.yearCode}">2025/2026</td>
+                            <td class="fw-medium" th:text="${s.name}">Semester I</td>
+                            <td class="tabular-nums" th:text="${s.semesterNumber}">1</td>
+                            <td class="tabular-nums small" th:text="${#temporals.format(s.startDate, 'yyyy-MM-dd')}">Date</td>
+                            <td class="tabular-nums small" th:text="${#temporals.format(s.endDate, 'yyyy-MM-dd')}">Date</td>
+                            <td>
+                                <span th:if="${s.currentSemester}" class="status-tag status-success">Current</span>
+                                <span th:unless="${s.currentSemester}" class="status-tag status-neutral">Inactive</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Create Academic Year</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/admin/academic-years}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Year Code *</label>
+                            <input type="text" name="yearCode" class="form-control form-control-sm" required placeholder="e.g., 2026/2027">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Start Date *</label>
+                                <input type="date" name="startDate" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">End Date *</label>
+                                <input type="date" name="endDate" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="currentYear" value="true" id="currYearCheck">
+                            <label class="form-check-label small" for="currYearCheck">Activate immediately as current year</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Save Academic Year</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Create Semester</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/admin/semesters}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Academic Year *</label>
+                            <select name="academicYearId" class="form-select form-select-sm" required>
+                                <option th:each="ay : ${academicYears}" th:value="${ay.id}" th:text="${ay.yearCode}">2025/2026</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-8">
+                                <label class="form-label small fw-medium">Semester Name *</label>
+                                <input type="text" name="name" class="form-control form-control-sm" required placeholder="Semester II">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">Number *</label>
+                                <input type="number" name="semesterNumber" min="1" max="3" value="2" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Start Date *</label>
+                                <input type="date" name="startDate" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">End Date *</label>
+                                <input type="date" name="endDate" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="currentSemester" value="true" id="currSemCheck">
+                            <label class="form-check-label small" for="currSemCheck">Activate as current semester</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Save Semester</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

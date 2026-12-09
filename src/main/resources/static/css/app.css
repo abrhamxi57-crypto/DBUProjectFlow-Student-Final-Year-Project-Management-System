@@ -1,0 +1,310 @@
+:root {
+  --dbu-navy: #0f2147;
+  --dbu-navy-hover: #172e61;
+  --dbu-indigo: #3730a3;
+  --dbu-teal: #0d9488;
+  --dbu-bg: #f6f8fb;
+  --dbu-surface: #ffffff;
+  --dbu-border: #e2e8f0;
+  --dbu-text: #0f172a;
+  --dbu-muted: #64748b;
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+}
+
+body {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--dbu-bg);
+  color: var(--dbu-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, .font-display {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.015em;
+  color: var(--dbu-text);
+}
+
+.tabular-nums, td.num, .kpi-value, .code-text {
+  font-variant-numeric: tabular-nums;
+}
+
+.code-text {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+}
+
+/* Dashboard Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--dbu-navy);
+  color: #e2e8f0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 1035;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-sidebar.collapsed {
+  width: 72px;
+}
+
+.app-sidebar.collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 0 0.5rem;
+}
+
+.app-sidebar.collapsed .sidebar-label,
+.app-sidebar.collapsed .sidebar-brand-text,
+.app-sidebar.collapsed .sidebar-section-title {
+  display: none;
+}
+
+.sidebar-brand {
+  height: var(--topbar-height);
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.sidebar-brand img {
+  width: 46px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+}
+
+.sidebar-section-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.55);
+  padding: 0.5rem 0.75rem 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.56rem 0.78rem;
+  border-radius: 7px;
+  color: rgba(241, 245, 249, 0.82);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background-color: var(--dbu-teal);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  height: var(--topbar-height);
+  background-color: var(--dbu-surface);
+  border-bottom: 1px solid var(--dbu-border);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.app-content {
+  padding: 1.5rem;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Single-elevation surface cards */
+.surface-card {
+  background: var(--dbu-surface);
+  border: 1px solid var(--dbu-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.surface-card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--dbu-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.surface-card-body {
+  padding: 1.25rem;
+}
+
+.kpi-card {
+  background: var(--dbu-surface);
+  border: 1px solid var(--dbu-border);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--dbu-muted);
+  margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--dbu-text);
+  line-height: 1.2;
+}
+
+.kpi-meta {
+  font-size: 0.78rem;
+  color: var(--dbu-muted);
+  margin-top: 0.3rem;
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--dbu-navy);
+  border-color: var(--dbu-navy);
+  font-weight: 500;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--dbu-navy-hover);
+  border-color: var(--dbu-navy-hover);
+}
+
+.btn-teal {
+  background-color: var(--dbu-teal);
+  border-color: var(--dbu-teal);
+  color: #ffffff;
+  font-weight: 500;
+}
+.btn-teal:hover {
+  background-color: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+/* Tables */
+.table-clean {
+  margin-bottom: 0;
+}
+
+.table-clean thead th {
+  background-color: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--dbu-border);
+  padding: 0.65rem 0.9rem;
+  white-space: nowrap;
+}
+
+.table-clean tbody td {
+  padding: 0.72rem 0.9rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+}
+
+.table-clean tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Workflow Status Tags (accessible rectangular indicators, color + text) */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.status-warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.status-danger  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.status-info    { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+.status-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+/* Progress Bar */
+.progress {
+  height: 8px;
+  background-color: #e2e8f0;
+  border-radius: 6px;
+}
+
+.progress-bar-teal {
+  background-color: var(--dbu-teal);
+}
+
+/* Responsive mobile drawer */
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+  }
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1030;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+  .app-content {
+    padding: 1rem;
+  }
+}

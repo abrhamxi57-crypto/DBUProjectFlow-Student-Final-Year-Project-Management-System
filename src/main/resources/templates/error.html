@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notice · DBUProjectFlow</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 p-4">
+<div class="surface-card p-4 p-md-5 text-center" style="max-width: 520px; width: 100%;">
+    <div class="mb-3 text-danger fs-1"><i class="bi bi-shield-exclamation"></i></div>
+    <h1 class="h4 fw-bold mb-2" th:text="${errorTitle != null ? errorTitle : 'Request Error'}">Error</h1>
+    <p class="text-muted small mb-4" th:text="${errorMessage != null ? errorMessage : 'An unexpected condition occurred.'}">Details</p>
+    <div class="d-flex justify-content-center gap-2">
+        <a th:href="@{/dashboard}" class="btn btn-primary btn-sm px-3">Return to Workspace</a>
+        <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm px-3">Sign In</a>
+    </div>
+</div>
+</body>
+</html>

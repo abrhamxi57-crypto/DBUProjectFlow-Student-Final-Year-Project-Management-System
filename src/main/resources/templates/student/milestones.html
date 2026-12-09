@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-milestones', ~{::section})}">
+<body>
+<section>
+    <div th:if="${project == null}" class="surface-card p-4 text-center">
+        <p class="small text-muted mb-2">Milestones become active once your project team is formed.</p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to My Team</a>
+    </div>
+
+    <div th:if="${project != null}">
+        <div class="surface-card mb-4">
+            <div class="surface-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="code-text text-muted small" th:text="${project.projectCode() + ' · ' + project.teamName()}">PRJ</div>
+                    <h2 class="h6 fw-bold mb-0" th:text="${project.title()}">Project Title</h2>
+                </div>
+                <div style="min-width: 220px;">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Overall Completion</span>
+                        <span class="fw-bold tabular-nums" th:text="${#numbers.formatDecimal(project.progressPercentage(), 1, 0) + '%'}">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-teal" th:style="${'width:' + project.progressPercentage() + '%'}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="h6 fw-semibold mb-0">Milestones &amp; Deliverable Submissions</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-clean align-middle">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Milestone</th>
+                        <th>Weight &amp; Due</th>
+                        <th>Status &amp; Feedback</th>
+                        <th>Submit Deliverable</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${milestones}">
+                        <td class="tabular-nums small text-muted" th:text="${m.sequenceOrder()}">1</td>
+                        <td>
+                            <div class="fw-semibold small" th:text="${m.title()}">Title</div>
+                            <div class="small text-muted" th:text="${m.description()}">Desc</div>
+                        </td>
+                        <td class="tabular-nums small">
+                            <div class="fw-semibold" th:text="${m.weightPercentage() + '%'}">10%</div>
+                            <div th:classappend="${m.overdue() ? 'text-danger fw-semibold' : 'text-muted'}"
+                                 th:text="${#temporals.format(m.dueDate(), 'yyyy-MM-dd')}">Date</div>
+                        </td>
+                        <td>
+                            <span class="status-tag"
+                                  th:classappend="${m.status().name() == 'COMPLETED' ? 'status-success' : (m.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : (m.overdue() ? 'status-danger' : 'status-info'))}"
+                                  th:text="${m.status()}">IN_PROGRESS</span>
+                            <div th:if="${m.advisorFeedback() != null}" class="small text-muted mt-1" th:text="${'Advisor: ' + m.advisorFeedback()}">Feedback</div>
+                            <div th:each="s : ${m.submissions()}" class="small text-muted mt-1">
+                                <span class="fw-medium" th:text="${s.submittedByName()}">Student</span>: <span th:text="${s.submissionNote()}">Note</span>
+                            </div>
+                        </td>
+                        <td style="min-width: 260px;">
+                            <form th:if="${m.status().name() != 'COMPLETED'}"
+                                  th:action="@{/student/milestones/{id}/submit(id=${m.id()})}" method="post" class="d-flex flex-column gap-2">
+                                <input type="text" name="submissionNote" class="form-control form-control-sm" required placeholder="Summary of completed work...">
+                                <select name="documentId" class="form-select form-select-sm">
+                                    <option value="">Optional linked document...</option>
+                                    <option th:each="d : ${documents}" th:value="${d.id()}"
+                                            th:text="${d.title() + ' (v' + d.currentVersion() + ')'}">Doc</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Submit Deliverable</button>
+                            </form>
+                            <span th:if="${m.status().name() == 'COMPLETED'}" class="small text-success fw-medium">
+                                <i class="bi bi-check2-all me-1"></i>Verified Complete
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

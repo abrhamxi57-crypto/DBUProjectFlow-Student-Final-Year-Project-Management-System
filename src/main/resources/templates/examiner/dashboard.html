@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('examiner-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Assigned Projects</div>
+                <div class="kpi-value tabular-nums" th:text="${#lists.size(assignments)}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums" th:text="${examiner.maxExamCapacity}">6</span> max capacity</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Scheduled Defenses</div>
+                <div class="kpi-value tabular-nums" th:text="${#lists.size(defenses)}">0</div>
+                <div class="kpi-meta"><a th:href="@{/examiner/defenses}" class="text-decoration-none">View timetable</a></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Submitted Evaluations</div>
+                <div class="kpi-value tabular-nums text-success" th:text="${submittedEvaluationsCount}">0</div>
+                <div class="kpi-meta">Recorded in system</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Pending Evaluations</div>
+                <div class="kpi-value tabular-nums text-warning" th:text="${pendingEvaluationsCount}">0</div>
+                <div class="kpi-meta"><a th:href="@{/examiner/evaluations}" class="text-decoration-none">Score projects</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Confidential Project Assignments</h2>
+                    <a th:href="@{/examiner/projects}" class="btn btn-sm btn-outline-primary">Inspect Deliverables</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Panel Role</th>
+                            <th>Assigned Date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(assignments)}">
+                            <td colspan="3" class="text-center text-muted py-4">No examination projects assigned yet.</td>
+                        </tr>
+                        <tr th:each="a : ${assignments}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${a.projectCode()}">PRJ</div>
+                                <div class="small fw-medium" th:text="${a.projectTitle()}">Title</div>
+                            </td>
+                            <td><span class="status-tag status-info" th:text="${a.examinerRole()}">INTERNAL_EXAMINER</span></td>
+                            <td class="tabular-nums small text-muted" th:text="${#temporals.format(a.assignedAt(), 'yyyy-MM-dd')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Upcoming Defense Sessions</h2>
+                    <a th:href="@{/examiner/defenses}" class="btn btn-sm btn-outline-secondary">Full Schedule</a>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(defenses)}" class="small text-muted">No defense sessions scheduled yet.</div>
+                    <div th:each="d : ${defenses}" class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="code-text fw-semibold small" th:text="${d.projectCode()}">PRJ</span>
+                            <span class="status-tag status-info" th:text="${d.status()}">SCHEDULED</span>
+                        </div>
+                        <div class="small fw-medium" th:text="${d.teamName()}">Team</div>
+                        <div class="tabular-nums small text-muted"
+                             th:text="${#temporals.format(d.defenseDate(), 'yyyy-MM-dd') + ' · ' + d.startTime() + (d.roomDisplay() != null ? ' · ' + d.roomDisplay() : '')}">Date</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

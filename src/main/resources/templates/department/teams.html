@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-teams', ~{::section})}">
+<body>
+<section>
+    <!-- Teams Governance Table -->
+    <div class="surface-card mb-4">
+        <div class="surface-card-header flex-wrap">
+            <div>
+                <h2 class="h6 fw-semibold mb-0">Project Teams</h2>
+                <span class="text-muted small">Approve standard 3–4 member teams or grant exceptional size overrides</span>
+            </div>
+            <form th:action="@{/department/teams}" method="get" class="d-flex gap-2">
+                <input type="text" name="q" th:value="${q}" class="form-control form-control-sm" style="width: 220px;" placeholder="Filter team name or code...">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Leader</th>
+                    <th>Members</th>
+                    <th>Status</th>
+                    <th>Department Decision</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(teams)}">
+                    <td colspan="5" class="text-center text-muted py-4">No project teams found in this department.</td>
+                </tr>
+                <tr th:each="t : ${teams}">
+                    <td>
+                        <div class="fw-semibold" th:text="${t.teamName()}">Team Alpha</div>
+                        <div class="code-text text-muted" th:text="${t.teamCode() + ' · ' + t.academicYearCode()}">TM-CS-01</div>
+                    </td>
+                    <td class="small fw-medium" th:text="${t.leaderName()}">Leader</td>
+                    <td>
+                        <div class="small fw-semibold tabular-nums mb-1" th:text="${t.activeMemberCount() + ' members'}">3 members</div>
+                        <div th:each="m : ${t.members()}" class="small text-muted">
+                            <span th:text="${m.fullName()}">Member</span>
+                            <span class="code-text" th:text="${'(' + m.studentIdNumber() + ')'}">(ID)</span>
+                            <span th:if="${m.leader()}" class="fw-semibold text-primary">· Leader</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-tag"
+                              th:classappend="${t.status().name() == 'APPROVED' ? 'status-success' : (t.status().name() == 'REJECTED' ? 'status-danger' : (t.status().name() == 'PENDING_APPROVAL' ? 'status-warning' : 'status-neutral'))}"
+                              th:text="${t.status()}">PENDING_APPROVAL</span>
+                        <div th:if="${t.departmentRemarks() != null}" class="small text-muted mt-1" th:text="${t.departmentRemarks()}">Remarks</div>
+                    </td>
+                    <td>
+                        <form th:action="@{/department/teams/{id}/decide(id=${t.id()})}" method="post" class="d-flex flex-column gap-2" style="min-width: 260px;">
+                            <div class="d-flex gap-2">
+                                <select name="decision" class="form-select form-select-sm" required>
+                                    <option value="APPROVED" th:selected="${t.status().name() == 'APPROVED'}">Approve</option>
+                                    <option value="REJECTED" th:selected="${t.status().name() == 'REJECTED'}">Reject</option>
+                                    <option value="FORMING">Return to Forming</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                            </div>
+                            <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Optional departmental remarks...">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="allowException" value="true" th:id="${'exc_' + t.id()}">
+                                <label class="form-check-label small text-muted" th:for="${'exc_' + t.id()}">Allow team-size exception override</label>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Eligible Students Directory -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Department Final-Year Students</h2>
+            <input type="text" class="form-control form-control-sm" style="width: 220px;" data-table-filter="#deptStudentsTable" placeholder="Quick search students...">
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle" id="deptStudentsTable">
+                <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Program</th>
+                    <th>CGPA</th>
+                    <th>Eligibility</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${students}">
+                    <td class="code-text fw-semibold" th:text="${s.studentIdNumber}">DBU/01</td>
+                    <td class="fw-medium" th:text="${s.user.fullName}">Name</td>
+                    <td class="small text-muted" th:text="${s.user.email}">email</td>
+                    <td class="small" th:text="${s.program.name}">BSc CS</td>
+                    <td class="tabular-nums small" th:text="${s.cgpa != null ? #numbers.formatDecimal(s.cgpa, 1, 2) : '—'}">3.50</td>
+                    <td>
+                        <span th:if="${s.eligibleForFyp}" class="status-tag status-success">Eligible</span>
+                        <span th:unless="${s.eligibleForFyp}" class="status-tag status-danger">Ineligible</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

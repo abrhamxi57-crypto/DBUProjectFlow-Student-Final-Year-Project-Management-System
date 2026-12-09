@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-teams', ~{::section})}">
+<body>
+<section>
+    <div th:if="${#lists.isEmpty(projects)}" class="surface-card p-4 text-center text-muted">
+        No student teams are currently assigned to you.
+    </div>
+
+    <div th:each="p : ${projects}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${p.projectCode() + ' · ' + p.departmentName()}">PRJ</div>
+                <h2 class="h5 fw-bold mb-0" th:text="${p.teamName() + ' — ' + p.title()}">Team</h2>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-tag status-info" th:text="${p.status()}">ACTIVE</span>
+                <span class="tabular-nums fw-semibold small" th:text="${#numbers.formatDecimal(p.progressPercentage(), 1, 0) + '% Complete'}">50%</span>
+            </div>
+        </div>
+        <div class="surface-card-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <h3 class="h6 fw-semibold mb-2">Team Members</h3>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-clean">
+                            <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>CGPA</th>
+                                <th>Role</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${teamsByProject[p.id()].members()}">
+                                <td class="code-text small" th:text="${m.studentIdNumber()}">ID</td>
+                                <td>
+                                    <div class="small fw-medium" th:text="${m.fullName()}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;" th:text="${m.email()}">email</div>
+                                </td>
+                                <td class="tabular-nums small" th:text="${m.cgpa() != null ? #numbers.formatDecimal(m.cgpa(), 1, 2) : '—'}">3.5</td>
+                                <td>
+                                    <span th:if="${m.leader()}" class="status-tag status-info">Leader</span>
+                                    <span th:unless="${m.leader()}" class="small text-muted">Member</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <h3 class="h6 fw-semibold mb-2">Submitted Project Documents</h3>
+                    <div th:if="${#lists.isEmpty(docsByProject[p.id()])}" class="small text-muted">No documents uploaded yet.</div>
+                    <div th:each="doc : ${docsByProject[p.id()]}" class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold" th:text="${doc.title()}">Doc</span>
+                            <span class="status-tag status-neutral" th:text="${doc.category() + ' · v' + doc.currentVersion()}">SRS</span>
+                        </div>
+                        <div th:each="ver : ${doc.versions()}" class="d-flex justify-content-between align-items-center small text-muted py-1 border-top">
+                            <span th:text="${'v' + ver.versionNumber() + ' · ' + ver.originalFilename() + ' (' + ver.formattedSize() + ')'}">file</span>
+                            <a th:href="@{/documents/download/{vid}(vid=${ver.id()})}" class="btn btn-sm btn-outline-primary py-0 px-2">Download</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('profile', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <span class="fw-semibold">Personal &amp; Institutional Profile</span>
+                    <span class="small text-muted" th:text="${userDto.departmentName()}">Department</span>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/account/profile}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Institutional Email</label>
+                            <input type="text" class="form-control bg-light" th:value="${userDto.email()}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label small fw-semibold">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" class="form-control" th:value="${userDto.fullName()}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label small fw-semibold">Phone Number</label>
+                            <input type="text" id="phone" name="phone" class="form-control" th:value="${userDto.phone()}">
+                        </div>
+                        <div class="mb-3 small text-muted">
+                            Assigned Roles:
+                            <span class="fw-semibold text-dark" th:text="${#strings.listJoin(userDto.roles(), ', ')}">ROLE</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">Save Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <span class="fw-semibold">Change Password</span>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/account/password}" method="post">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label small fw-semibold">Current Password</label>
+                            <input type="password" id="currentPassword" name="currentPassword" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label small fw-semibold">New Password (min 8 characters)</label>
+                            <input type="password" id="newPassword" name="newPassword" class="form-control" minlength="8" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label small fw-semibold">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" minlength="8" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

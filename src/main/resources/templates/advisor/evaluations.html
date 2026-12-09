@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-evaluations', ~{::section})}">
+<body>
+<section>
+    <div th:each="p : ${projects}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</div>
+                <h2 class="h6 fw-bold mb-0" th:text="${p.title()}">Project Title</h2>
+            </div>
+            <span class="status-tag status-info" th:text="${p.status()}">ACTIVE</span>
+        </div>
+        <div class="surface-card-body">
+            <form th:action="@{/advisor/evaluations/{id}(id=${p.id()})}" method="post" data-loading-form>
+                <div class="table-responsive mb-3">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Rubric Criterion</th>
+                            <th>Weight</th>
+                            <th style="width: 130px;">Score (0–Max)</th>
+                            <th>Remarks</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${criteriaByProject[p.id()]}">
+                            <td>
+                                <div class="small fw-semibold" th:text="${c.name}">Criterion</div>
+                                <div class="text-muted" style="font-size: 0.74rem;" th:text="${c.description}">Desc</div>
+                            </td>
+                            <td class="tabular-nums small" th:text="${c.weightPercentage + '%'}">10%</td>
+                            <td>
+                                <input type="number" step="0.5" min="0" th:max="${c.maxScore}"
+                                       th:name="${'score_' + c.id}" class="form-control form-control-sm tabular-nums" required placeholder="0–100">
+                            </td>
+                            <td>
+                                <input type="text" th:name="${'remark_' + c.id}" class="form-control form-control-sm" placeholder="Optional criterion note">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Overall Evaluation Comments</label>
+                        <textarea name="comments" rows="2" class="form-control form-control-sm"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Supervision Recommendation</label>
+                        <textarea name="recommendation" rows="2" class="form-control form-control-sm"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Submit Advisor Evaluation</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Previously Submitted Evaluations -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">My Submitted Advisor Evaluations</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Weighted Score</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(submittedEvaluations)}">
+                    <td colspan="5" class="text-center text-muted py-3">No advisor evaluations submitted yet.</td>
+                </tr>
+                <tr th:each="ev : ${submittedEvaluations}">
+                    <td class="small fw-medium" th:text="${ev.projectCode() + ' · ' + ev.projectTitle()}">PRJ</td>
+                    <td class="tabular-nums fw-bold" th:text="${#numbers.formatDecimal(ev.totalWeightedScore(), 1, 2) + '%'}">85%</td>
+                    <td class="code-text fw-bold" th:text="${ev.letterGrade()}">A</td>
+                    <td>
+                        <span class="status-tag" th:classappend="${ev.published() ? 'status-success' : 'status-info'}"
+                              th:text="${ev.published() ? 'PUBLISHED' : ev.status()}">SUBMITTED</span>
+                    </td>
+                    <td class="tabular-nums small text-muted" th:text="${#temporals.format(ev.submittedAt(), 'yyyy-MM-dd HH:mm')}">Date</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

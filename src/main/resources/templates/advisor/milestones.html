@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-milestones', ~{::section})}">
+<body>
+<section>
+    <div class="surface-card mb-4">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Add Custom Project Milestone</h2>
+        </div>
+        <div class="surface-card-body">
+            <form th:action="@{/advisor/milestones/custom}" method="post" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-medium">Project *</label>
+                    <select name="projectId" class="form-select form-select-sm" required>
+                        <option th:each="p : ${projects}" th:value="${p.id()}" th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-medium">Milestone Title *</label>
+                    <input type="text" name="title" class="form-control form-control-sm" required placeholder="e.g., Security Penetration Report">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-medium">Due Date *</label>
+                    <input type="date" name="dueDate" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-medium">Weight (%)</label>
+                    <input type="number" step="0.5" min="1" max="50" name="weightPercentage" value="10" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Add Milestone</button>
+                </div>
+                <div class="col-12">
+                    <input type="text" name="description" class="form-control form-control-sm" placeholder="Optional description and deliverables expected...">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:each="p : ${projects}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</div>
+                <h2 class="h6 fw-bold mb-0" th:text="${p.title()}">Title</h2>
+            </div>
+            <span class="tabular-nums fw-semibold small" th:text="${'Progress: ' + #numbers.formatDecimal(p.progressPercentage(), 1, 0) + '%'}">0%</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Milestone &amp; Submissions</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Advisor Review</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${milestonesByProject[p.id()]}">
+                    <td class="tabular-nums small text-muted" th:text="${m.sequenceOrder()}">1</td>
+                    <td>
+                        <div class="small fw-semibold" th:text="${m.title() + ' (' + m.weightPercentage() + '%)'}">Milestone</div>
+                        <div class="small text-muted" th:text="${m.description()}">Desc</div>
+                        <div th:each="s : ${m.submissions()}" class="small mt-1 bg-light p-2 rounded">
+                            <strong th:text="${s.submittedByName()}">Student</strong>: <span th:text="${s.submissionNote()}">Note</span>
+                            <span th:if="${s.documentTitle() != null}" class="text-primary ms-1" th:text="${'[' + s.documentTitle() + ']'}">[Doc]</span>
+                        </div>
+                    </td>
+                    <td class="tabular-nums small" th:classappend="${m.overdue() ? 'text-danger fw-semibold' : 'text-muted'}"
+                        th:text="${#temporals.format(m.dueDate(), 'yyyy-MM-dd')}">Date</td>
+                    <td>
+                        <span class="status-tag"
+                              th:classappend="${m.status().name() == 'COMPLETED' ? 'status-success' : (m.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : 'status-info')}"
+                              th:text="${m.status()}">SUBMITTED</span>
+                    </td>
+                    <td style="min-width: 260px;">
+                        <form th:action="@{/advisor/milestones/{id}/review(id=${m.id()})}" method="post" class="d-flex flex-column gap-2">
+                            <div class="d-flex gap-2">
+                                <select name="status" class="form-select form-select-sm">
+                                    <option th:each="ms : ${milestoneStatuses}" th:value="${ms}" th:text="${ms}" th:selected="${ms == m.status()}">COMPLETED</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                            </div>
+                            <input type="text" name="feedback" class="form-control form-control-sm" th:value="${m.advisorFeedback()}" placeholder="Milestone feedback...">
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

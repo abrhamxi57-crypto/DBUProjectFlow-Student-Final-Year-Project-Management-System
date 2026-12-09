@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-team', ~{::section})}">
+<body>
+<section>
+    <!-- Incoming Invitations -->
+    <div th:if="${!#lists.isEmpty(pendingInvitations)}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Invitations Sent to You</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Invited By</th>
+                    <th>Message</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="inv : ${pendingInvitations}">
+                    <td>
+                        <div class="fw-semibold" th:text="${inv.teamName()}">Team</div>
+                        <div class="code-text text-muted" th:text="${inv.teamCode()}">Code</div>
+                    </td>
+                    <td class="small" th:text="${inv.invitedByName()}">Leader</td>
+                    <td class="small text-muted" th:text="${inv.message() != null ? inv.message() : '—'}">Msg</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <form th:action="@{/student/team/invitations/{id}/respond(id=${inv.id()})}" method="post">
+                                <input type="hidden" name="accept" value="true">
+                                <button type="submit" class="btn btn-sm btn-teal">Accept</button>
+                            </form>
+                            <form th:action="@{/student/team/invitations/{id}/respond(id=${inv.id()})}" method="post">
+                                <input type="hidden" name="accept" value="false">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Create Team Form when student has no active team -->
+    <div th:if="${team == null}" class="row justify-content-center">
+        <div class="col-12 col-lg-7">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Create a New Final-Year Project Team</h2>
+                </div>
+                <div class="surface-card-body">
+                    <p class="small text-muted mb-3">
+                        Teams must have <strong>3 to 4 members</strong> within <strong th:text="${student.department.name}">your department</strong>.
+                        As creator, you start as team leader and can invite eligible classmates.
+                    </p>
+                    <form th:action="@{/student/team/create}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Team Name *</label>
+                            <input type="text" name="teamName" class="form-control form-control-sm" required placeholder="e.g., Abyssinia AI Innovators">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Initial Working Project Title</label>
+                            <input type="text" name="initialProjectTitle" class="form-control form-control-sm" placeholder="Optional preliminary project title">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Create Project Team</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Team Management -->
+    <div th:if="${team != null}" class="row g-4">
+        <div class="col-12 col-xl-7">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <div>
+                        <div class="code-text text-muted small" th:text="${team.teamCode() + ' · ' + team.academicYearCode()}">TM</div>
+                        <h2 class="h5 fw-bold mb-0" th:text="${team.teamName()}">Team Name</h2>
+                    </div>
+                    <span class="status-tag"
+                          th:classappend="${team.status().name() == 'APPROVED' ? 'status-success' : (team.status().name() == 'REJECTED' ? 'status-danger' : 'status-info')}"
+                          th:text="${team.status()}">FORMING</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Full Name</th>
+                            <th>Program</th>
+                            <th>CGPA</th>
+                            <th>Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${team.members()}">
+                            <td class="code-text fw-semibold" th:text="${m.studentIdNumber()}">DBU/01</td>
+                            <td>
+                                <div class="fw-medium" th:text="${m.fullName()}">Member</div>
+                                <div class="small text-muted" th:text="${m.email()}">email</div>
+                            </td>
+                            <td class="small" th:text="${m.programName()}">Program</td>
+                            <td class="tabular-nums small" th:text="${m.cgpa() != null ? #numbers.formatDecimal(m.cgpa(), 1, 2) : '—'}">3.5</td>
+                            <td>
+                                <span th:if="${m.leader()}" class="status-tag status-info">Team Leader</span>
+                                <span th:unless="${m.leader()}" class="small text-muted">Member</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="surface-card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
+                     th:if="${isLeader && (team.status().name() == 'FORMING' || team.status().name() == 'REJECTED')}">
+                    <span class="small text-muted">Need 3–4 active members before submitting to the department.</span>
+                    <form th:action="@{/student/team/submit}" method="post">
+                        <input type="hidden" name="teamId" th:value="${team.id()}">
+                        <button type="submit" class="btn btn-teal btn-sm">Submit Team for Department Approval</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sent Invitations History -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Team Invitation Log</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Invited Student</th>
+                            <th>Status</th>
+                            <th>Sent At</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(teamInvitations)}">
+                            <td colspan="3" class="text-center text-muted py-3">No invitations sent yet.</td>
+                        </tr>
+                        <tr th:each="ti : ${teamInvitations}">
+                            <td class="small">
+                                <span class="fw-medium" th:text="${ti.invitedStudentName()}">Student</span>
+                                <span class="code-text text-muted" th:text="${'(' + ti.invitedStudentIdNumber() + ')'}">(ID)</span>
+                            </td>
+                            <td><span class="status-tag status-neutral" th:text="${ti.status()}">PENDING</span></td>
+                            <td class="tabular-nums small text-muted" th:text="${#temporals.format(ti.createdAt(), 'yyyy-MM-dd HH:mm')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-5" th:if="${isLeader}">
+            <!-- Invite Member -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Invite Eligible Classmate</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/student/team/invite}" method="post" data-loading-form>
+                        <input type="hidden" name="teamId" th:value="${team.id()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Department Student *</label>
+                            <select name="invitedStudentId" class="form-select form-select-sm" required>
+                                <option value="">Select eligible student...</option>
+                                <option th:each="c : ${candidates}" th:value="${c.id}"
+                                        th:text="${c.user.fullName + ' (' + c.studentIdNumber + ')'}">Candidate</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Invitation Note</label>
+                            <input type="text" name="message" class="form-control form-control-sm" placeholder="Join our final-year project team!">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Send Team Invitation</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transfer Leadership -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Transfer Team Leadership</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/student/team/leader}" method="post" data-confirm="Transfer team leader permissions to the selected teammate?">
+                        <input type="hidden" name="teamId" th:value="${team.id()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">New Team Leader *</label>
+                            <select name="newLeaderStudentId" class="form-select form-select-sm" required>
+                                <option th:each="m : ${team.members()}" th:if="${!m.leader()}"
+                                        th:value="${m.studentId()}" th:text="${m.fullName()}">Member</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Transfer Leadership</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('examiner-projects', ~{::section})}">
+<body>
+<section>
+    <div th:if="${#lists.isEmpty(assignments)}" class="surface-card p-4 text-center text-muted">
+        No projects are currently assigned to you for examination.
+    </div>
+
+    <div th:each="a : ${assignments}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${a.projectCode() + ' · Role: ' + a.examinerRole()}">PRJ</div>
+                <h2 class="h5 fw-bold mb-0" th:text="${projectDetails[a.projectId()].title()}">Project Title</h2>
+            </div>
+            <span class="status-tag status-info" th:text="${projectDetails[a.projectId()].status()}">DEFENSE_READY</span>
+        </div>
+        <div class="surface-card-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <h3 class="h6 fw-semibold mb-2">Approved Proposal Summary</h3>
+                    <div th:if="${#lists.isEmpty(proposalsByProject[a.projectId()])}" class="small text-muted">No proposal records found.</div>
+                    <div th:each="prop : ${proposalsByProject[a.projectId()]}" class="small border rounded p-3 bg-light mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong th:text="${prop.title()}">Title</strong>
+                            <span class="status-tag status-neutral" th:text="${prop.status()}">APPROVED</span>
+                        </div>
+                        <p class="text-muted mb-1" th:text="${prop.abstractText()}">Abstract</p>
+                        <p class="text-muted mb-0"><strong>Methodology:</strong> <span th:text="${prop.methodology()}">Method</span></p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <h3 class="h6 fw-semibold mb-2">Authorized Reports &amp; Deliverables</h3>
+                    <div th:if="${#lists.isEmpty(docsByProject[a.projectId()])}" class="small text-muted">No deliverables uploaded yet.</div>
+                    <div th:each="doc : ${docsByProject[a.projectId()]}" class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold" th:text="${doc.title()}">Document</span>
+                            <span class="status-tag status-neutral" th:text="${doc.category() + ' · v' + doc.currentVersion()}">FINAL_REPORT</span>
+                        </div>
+                        <div th:each="ver : ${doc.versions()}" class="d-flex justify-content-between align-items-center small text-muted py-1 border-top">
+                            <span th:text="${'v' + ver.versionNumber() + ' · ' + ver.originalFilename() + ' (' + ver.formattedSize() + ')'}">file.pdf</span>
+                            <a th:href="@{/documents/download/{vid}(vid=${ver.id()})}" class="btn btn-sm btn-outline-primary py-0 px-2">Download</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

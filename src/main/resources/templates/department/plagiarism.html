@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-plagiarism', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Record Similarity Verification</h2>
+                        <span class="text-muted small">Institutional threshold: <strong class="tabular-nums" th:text="${threshold + '%'}">20%</strong></span>
+                    </div>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/plagiarism}" method="post" enctype="multipart/form-data" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Project *</label>
+                            <select name="projectId" class="form-select form-select-sm" required>
+                                <option value="">Select project...</option>
+                                <option th:each="p : ${projects}" th:value="${p.id()}"
+                                        th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Similarity (%) *</label>
+                                <input type="number" step="0.1" min="0" max="100" name="similarityPercentage" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Override Status</label>
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="">Auto-calculate</option>
+                                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}">PASSED</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Check Provider</label>
+                            <input type="text" name="provider" class="form-control form-control-sm" th:value="${defaultProvider}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Report Reference / ID</label>
+                            <input type="text" name="reportReference" class="form-control form-control-sm" placeholder="DBU-PLG-2026-...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Attach Similarity Report (PDF/DOCX)</label>
+                            <input type="file" name="reportFile" class="form-control form-control-sm" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Reviewer Comments</label>
+                            <textarea name="reviewerComments" rows="3" class="form-control form-control-sm"
+                                      placeholder="Summary of overlapping sections or clearance note..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Save Plagiarism Record</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Recorded Plagiarism Checks</h2>
+                    <input type="text" class="form-control form-control-sm" style="width: 220px;" data-table-filter="#plagiarismTable" placeholder="Search records...">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle" id="plagiarismTable">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Similarity</th>
+                            <th>Provider &amp; Ref</th>
+                            <th>Status</th>
+                            <th>Report</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(checks)}">
+                            <td colspan="5" class="text-center text-muted py-4">No plagiarism checks recorded yet.</td>
+                        </tr>
+                        <tr th:each="c : ${checks}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${c.projectCode()}">PRJ</div>
+                                <div class="small text-muted" th:text="${c.projectTitle()}">Title</div>
+                            </td>
+                            <td class="tabular-nums fw-bold"
+                                th:classappend="${c.similarityPercentage() > c.thresholdPercentage() ? 'text-danger' : 'text-success'}"
+                                th:text="${#numbers.formatDecimal(c.similarityPercentage(), 1, 1) + '%'}">12.0%</td>
+                            <td class="small">
+                                <div th:text="${c.provider()}">Manual Institutional Check</div>
+                                <div class="code-text text-muted" th:text="${c.reportReference() != null ? c.reportReference() : '—'}">Ref</div>
+                            </td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="${c.status().name() == 'PASSED' ? 'status-success' : (c.status().name() == 'FLAGGED' ? 'status-danger' : 'status-warning')}"
+                                      th:text="${c.status()}">PASSED</span>
+                                <div th:if="${c.reviewerComments() != null}" class="small text-muted mt-1" th:text="${c.reviewerComments()}">Comments</div>
+                            </td>
+                            <td>
+                                <a th:if="${c.hasReportFile()}" th:href="@{/plagiarism/report/{id}(id=${c.id()})}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-download me-1"></i> Report
+                                </a>
+                                <span th:unless="${c.hasReportFile()}" class="small text-muted">No file</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

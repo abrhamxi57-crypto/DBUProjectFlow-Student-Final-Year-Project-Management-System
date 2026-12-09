@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-proposals', ~{::section})}">
+<body>
+<section>
+    <div class="mb-3">
+        <a th:href="@{/department/proposals}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Proposals
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <div>
+                        <div class="code-text text-muted small" th:text="${proposal.projectCode() + ' · ' + proposal.teamName() + ' · Version ' + proposal.versionNumber()}">PRJ · v1</div>
+                        <h2 class="h5 fw-bold mb-0" th:text="${proposal.title()}">Proposal Title</h2>
+                    </div>
+                    <span class="status-tag"
+                          th:classappend="${proposal.status().name() == 'APPROVED' ? 'status-success' : (proposal.status().name() == 'REJECTED' ? 'status-danger' : (proposal.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : 'status-info'))}"
+                          th:text="${proposal.status()}">SUBMITTED</span>
+                </div>
+                <div class="surface-card-body">
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Abstract</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.abstractText()}">Abstract</p>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Background</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.background()}">Background</p>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Problem Statement</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.problemStatement()}">Problem</p>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-semibold">General Objectives</h3>
+                            <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.generalObjectives()}">General</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h3 class="h6 fw-semibold">Specific Objectives</h3>
+                            <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.specificObjectives()}">Specific</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Scope</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.scope()}">Scope</p>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Methodology</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.methodology()}">Methodology</p>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="h6 fw-semibold">Expected Outcomes</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.expectedOutcomes()}">Outcomes</p>
+                    </div>
+                    <div>
+                        <h3 class="h6 fw-semibold">References</h3>
+                        <p class="small text-muted mb-0" style="white-space: pre-line;" th:text="${proposal.referencesText()}">References</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Version History -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Version Snapshot History</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Title at Snapshot</th>
+                            <th>Status</th>
+                            <th>Change Note</th>
+                            <th>Timestamp</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${versions}">
+                            <td class="code-text fw-semibold" th:text="${'v' + v.versionNumber}">v1</td>
+                            <td class="small fw-medium" th:text="${v.title}">Title</td>
+                            <td><span class="status-tag status-neutral" th:text="${v.statusAtSnapshot}">SUBMITTED</span></td>
+                            <td class="small text-muted" th:text="${v.changeNote != null ? v.changeNote : '—'}">Note</td>
+                            <td class="tabular-nums small text-muted" th:text="${#temporals.format(v.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <!-- Review Action Form -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Record Departmental Review</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/proposals/{id}/review(id=${proposal.id()})}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Decision *</label>
+                            <select name="decision" class="form-select form-select-sm" required>
+                                <option th:each="d : ${decisions}" th:value="${d}" th:text="${d}">APPROVE</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Review Comments &amp; Feedback *</label>
+                            <textarea name="comments" rows="4" class="form-control form-control-sm" required
+                                      placeholder="Provide clear technical justification or revision guidance..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Submit Proposal Decision</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Previous Review Logs -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Review Audit Trail</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(reviews)}" class="small text-muted">No reviews logged yet.</div>
+                    <div th:each="rev : ${reviews}" class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold" th:text="${rev.reviewerUser.fullName}">Reviewer</span>
+                            <span class="status-tag status-info" th:text="${rev.decision}">APPROVE</span>
+                        </div>
+                        <div class="small text-muted mb-1" th:text="${rev.comments}">Comments</div>
+                        <div class="tabular-nums text-muted" style="font-size: 0.72rem;"
+                             th:text="${#temporals.format(rev.reviewedAt, 'yyyy-MM-dd HH:mm')}">Date</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

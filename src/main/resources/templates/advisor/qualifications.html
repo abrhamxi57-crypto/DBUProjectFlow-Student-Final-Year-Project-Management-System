@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-qualifications', ~{::section})}">
+<body>
+<section>
+    <div th:if="${#lists.isEmpty(projects)}" class="surface-card p-4 text-center text-muted">
+        No projects assigned for qualification assessment.
+    </div>
+
+    <div th:each="p : ${projects}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</div>
+                <h2 class="h6 fw-bold mb-0" th:text="${p.title()}">Project Title</h2>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted tabular-nums" th:text="${'Progress: ' + #numbers.formatDecimal(p.progressPercentage(), 1, 0) + '%'}">70%</span>
+                <span class="status-tag"
+                      th:classappend="${p.qualificationStatus().name() == 'QUALIFIED' ? 'status-success' : (p.qualificationStatus().name() == 'NOT_QUALIFIED' ? 'status-danger' : 'status-warning')}"
+                      th:text="${p.qualificationStatus()}">PENDING</span>
+            </div>
+        </div>
+        <div class="surface-card-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <form th:action="@{/advisor/qualifications/{id}(id=${p.id()})}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Qualification Decision *</label>
+                            <select name="status" class="form-select form-select-sm" required>
+                                <option th:each="qs : ${qualificationStatuses}" th:value="${qs}" th:text="${qs}"
+                                        th:selected="${qs == p.qualificationStatus()}">QUALIFIED</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Supervision Recommendation *</label>
+                            <textarea name="recommendation" rows="2" class="form-control form-control-sm" required
+                                      placeholder="e.g., Recommended for final defense after completing system testing and plagiarism clearance."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Supporting Evidence</label>
+                            <input type="text" name="supportingEvidence" class="form-control form-control-sm"
+                                   placeholder="e.g., 8/10 milestones verified, 92% attendance, similarity 11%">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Additional Comments</label>
+                            <input type="text" name="comments" class="form-control form-control-sm">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Qualification Decision</button>
+                    </form>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <h3 class="h6 fw-semibold mb-2">Qualification Assessment Log</h3>
+                    <div th:if="${#lists.isEmpty(historyByProject[p.id()])}" class="small text-muted">No qualification records yet.</div>
+                    <div th:each="qh : ${historyByProject[p.id()]}" class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="status-tag status-info" th:text="${qh.status}">QUALIFIED</span>
+                            <span class="tabular-nums small text-muted" th:text="${#temporals.format(qh.qualifiedAt, 'yyyy-MM-dd HH:mm')}">Date</span>
+                        </div>
+                        <div class="small fw-medium" th:text="${qh.recommendation}">Recommendation</div>
+                        <div th:if="${qh.supportingEvidence != null}" class="small text-muted" th:text="${'Evidence: ' + qh.supportingEvidence}">Evidence</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

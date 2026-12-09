@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-documents', ~{::section})}">
+<body>
+<section>
+    <div th:if="${project == null}" class="surface-card p-4 text-center">
+        <p class="small text-muted mb-2">Form a project team first to upload project deliverables.</p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to My Team</a>
+    </div>
+
+    <div th:if="${project != null}" class="row g-4">
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Upload Document / New Version</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/student/documents/upload}" method="post" enctype="multipart/form-data" data-loading-form>
+                        <input type="hidden" name="projectId" th:value="${project.id()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Upload Mode (Optional Update)</label>
+                            <select name="existingDocumentId" class="form-select form-select-sm">
+                                <option value="">New Document</option>
+                                <option th:each="d : ${documents}" th:value="${d.id()}"
+                                        th:text="${'New version of: ' + d.title() + ' (v' + d.currentVersion() + ')'}">Doc</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Document Title (for new documents)</label>
+                            <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g., SRS Specification Document">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Document Category</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">SRS</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">File (PDF, DOCX, PPTX, ZIP, TXT) *</label>
+                            <input type="file" name="file" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Change Summary</label>
+                            <input type="text" name="changeSummary" class="form-control form-control-sm" placeholder="e.g., Updated ER diagram and sequence flows">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Upload Securely</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Versioned Project Documents</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Category</th>
+                            <th>Current Ver</th>
+                            <th>Versions &amp; Downloads</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(documents)}">
+                            <td colspan="4" class="text-center text-muted py-4">No deliverables uploaded yet.</td>
+                        </tr>
+                        <tr th:each="d : ${documents}">
+                            <td>
+                                <div class="fw-semibold small" th:text="${d.title()}">SRS</div>
+                                <div class="small text-muted" th:text="${'Uploaded by ' + d.uploadedByName()}">Author</div>
+                            </td>
+                            <td><span class="status-tag status-neutral" th:text="${d.category()}">SRS</span></td>
+                            <td class="code-text fw-semibold" th:text="${'v' + d.currentVersion()}">v1</td>
+                            <td>
+                                <div th:each="v : ${d.versions()}" class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom">
+                                    <div class="small">
+                                        <span class="code-text fw-semibold" th:text="${'v' + v.versionNumber()}">v1</span>
+                                        <span class="text-muted" th:text="${v.originalFilename() + ' (' + v.formattedSize() + ')'}">file.pdf</span>
+                                        <div th:if="${v.changeSummary() != null}" class="text-muted" style="font-size: 0.74rem;" th:text="${v.changeSummary()}">Summary</div>
+                                    </div>
+                                    <a th:href="@{/documents/download/{vid}(vid=${v.id()})}" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plagiarism Verification Summary -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Institutional Plagiarism Verification Status</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Provider &amp; Reference</th>
+                            <th>Similarity</th>
+                            <th>Threshold</th>
+                            <th>Result</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(plagiarismChecks)}">
+                            <td colspan="4" class="text-center text-muted py-3">No plagiarism check recorded yet.</td>
+                        </tr>
+                        <tr th:each="c : ${plagiarismChecks}">
+                            <td class="small">
+                                <div class="fw-medium" th:text="${c.provider()}">Manual Institutional Check</div>
+                                <div class="code-text text-muted" th:text="${c.reportReference() != null ? c.reportReference() : '—'}">Ref</div>
+                            </td>
+                            <td class="tabular-nums fw-bold" th:text="${#numbers.formatDecimal(c.similarityPercentage(), 1, 1) + '%'}">12%</td>
+                            <td class="tabular-nums small text-muted" th:text="${c.thresholdPercentage() + '%'}">20%</td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="${c.status().name() == 'PASSED' ? 'status-success' : (c.status().name() == 'FLAGGED' ? 'status-danger' : 'status-warning')}"
+                                      th:text="${c.status()}">PASSED</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

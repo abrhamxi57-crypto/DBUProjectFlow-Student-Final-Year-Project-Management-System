@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-defense', ~{::section})}">
+<body>
+<section>
+    <div th:if="${project == null}" class="surface-card p-4 text-center">
+        <p class="small text-muted mb-2">Form a project team first to track defense readiness and final results.</p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to My Team</a>
+    </div>
+
+    <div th:if="${project != null}">
+        <div class="row g-4 mb-4">
+            <!-- Qualification Status -->
+            <div class="col-12 col-lg-6">
+                <div class="surface-card h-100">
+                    <div class="surface-card-header">
+                        <h2 class="h6 fw-semibold mb-0">Defense Qualification Status</h2>
+                        <span class="status-tag"
+                              th:classappend="${project.qualificationStatus().name() == 'QUALIFIED' ? 'status-success' : (project.qualificationStatus().name() == 'NOT_QUALIFIED' ? 'status-danger' : 'status-warning')}"
+                              th:text="${project.qualificationStatus()}">PENDING</span>
+                    </div>
+                    <div class="surface-card-body">
+                        <div th:if="${#lists.isEmpty(qualifications)}" class="small text-muted">
+                            Your advisor has not yet recorded a formal defense qualification recommendation.
+                        </div>
+                        <div th:each="q : ${qualifications}" class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="status-tag status-info" th:text="${q.status}">QUALIFIED</span>
+                                <span class="tabular-nums small text-muted" th:text="${#temporals.format(q.qualifiedAt, 'yyyy-MM-dd')}">Date</span>
+                            </div>
+                            <div class="small fw-medium mb-1" th:text="${q.recommendation}">Recommendation</div>
+                            <div th:if="${q.comments != null}" class="small text-muted" th:text="${q.comments}">Comments</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Defense Schedule (Examiner Identities Strictly Confidential unless released) -->
+            <div class="col-12 col-lg-6">
+                <div class="surface-card h-100">
+                    <div class="surface-card-header">
+                        <h2 class="h6 fw-semibold mb-0">Official Defense Schedule</h2>
+                    </div>
+                    <div class="surface-card-body">
+                        <div th:if="${#lists.isEmpty(defenses)}" class="small text-muted">
+                            No defense session scheduled yet by the department.
+                        </div>
+                        <div th:each="d : ${defenses}" class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold tabular-nums" th:text="${#temporals.format(d.defenseDate(), 'EEEE, MMM dd, yyyy')}">Date</span>
+                                <span class="status-tag status-info" th:text="${d.status()}">SCHEDULED</span>
+                            </div>
+                            <div class="small mb-1"><strong>Time:</strong> <span class="tabular-nums" th:text="${d.startTime() + ' – ' + d.endTime()}">09:00</span></div>
+                            <div class="small mb-1"><strong>Mode:</strong> <span th:text="${d.defenseMode()}">IN_PERSON</span></div>
+                            <div class="small mb-1" th:if="${d.roomDisplay() != null}"><strong>Room:</strong> <span th:text="${d.roomDisplay()}">Room</span></div>
+                            <div class="small mb-1" th:if="${d.onlineMeetingUrl() != null}">
+                                <strong>Meeting Link:</strong> <a th:href="${d.onlineMeetingUrl()}" target="_blank" rel="noopener" th:text="${d.onlineMeetingUrl()}">Link</a>
+                            </div>
+                            <div class="small text-muted mt-2" th:if="${d.instructions() != null}" th:text="${d.instructions()}">Instructions</div>
+                            <!-- Examiner list is empty unless department explicitly released identities -->
+                            <div th:if="${!#lists.isEmpty(d.examiners())}" class="small mt-2">
+                                <strong>Examination Panel:</strong>
+                                <span th:each="ex, st : ${d.examiners()}" th:text="${ex.examinerName() + (!st.last ? ', ' : '')}">Examiner</span>
+                            </div>
+                            <div th:if="${#lists.isEmpty(d.examiners())}" class="small text-muted mt-2">
+                                <i class="bi bi-shield-lock me-1"></i>Examination panel assignments remain confidential prior to official release.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Released Final Evaluations & Grades -->
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="h6 fw-semibold mb-0">Official Final Evaluations &amp; Grades</h2>
+            </div>
+            <div class="surface-card-body">
+                <div th:if="${#lists.isEmpty(evaluations)}" class="small text-muted">
+                    Final grades have not been published by your department yet.
+                </div>
+                <div th:each="ev : ${evaluations}" class="border rounded p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <div class="fw-semibold" th:text="${ev.evaluatorName()}">Evaluator</div>
+                            <div class="small text-muted" th:text="${ev.evaluatorType()}">EXAMINER</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="h5 fw-bold tabular-nums me-2" th:text="${#numbers.formatDecimal(ev.totalWeightedScore(), 1, 2) + '%'}">88.00%</span>
+                            <span class="status-tag status-success code-text" th:text="${'Grade: ' + ev.letterGrade()}">A</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive mb-2">
+                        <table class="table table-sm table-clean">
+                            <thead>
+                            <tr>
+                                <th>Criterion</th>
+                                <th>Weight</th>
+                                <th>Score</th>
+                                <th>Remarks</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="sc : ${ev.scores()}">
+                                <td class="small fw-medium" th:text="${sc.criteriaName()}">Criterion</td>
+                                <td class="tabular-nums small" th:text="${sc.weightPercentage() + '%'}">20%</td>
+                                <td class="tabular-nums small fw-semibold" th:text="${sc.score() + ' / ' + sc.maxScore()}">88 / 100</td>
+                                <td class="small text-muted" th:text="${sc.remarks() != null ? sc.remarks() : '—'}">Remarks</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${ev.comments() != null}" class="small text-muted"><strong>Comments:</strong> <span th:text="${ev.comments()}">Comments</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

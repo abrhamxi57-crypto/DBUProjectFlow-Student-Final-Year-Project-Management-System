@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-dashboard', ~{::section})}">
+<body>
+<section>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Assigned Teams</div>
+                <div class="kpi-value tabular-nums" th:text="${#lists.size(projects)}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums" th:text="${advisor.maxTeamCapacity}">4</span> max capacity</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Supervised Students</div>
+                <div class="kpi-value tabular-nums" th:text="${totalStudents}">0</div>
+                <div class="kpi-meta">Across assigned projects</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Proposals Awaiting Review</div>
+                <div class="kpi-value tabular-nums" th:text="${pendingProposalsCount}">0</div>
+                <div class="kpi-meta"><a th:href="@{/advisor/proposals}" class="text-decoration-none">Open reviews</a></div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Overdue Milestones</div>
+                <div class="kpi-value tabular-nums text-danger" th:text="${#lists.size(overdueMilestones)}">0</div>
+                <div class="kpi-meta"><a th:href="@{/advisor/milestones}" class="text-decoration-none">Inspect deliverables</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Supervised Projects</h2>
+                    <a th:href="@{/advisor/teams}" class="btn btn-sm btn-outline-primary">View Rosters &amp; Docs</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Team</th>
+                            <th>Progress</th>
+                            <th>Qualification</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(projects)}">
+                            <td colspan="4" class="text-center text-muted py-4">No projects assigned to you yet.</td>
+                        </tr>
+                        <tr th:each="p : ${projects}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${p.projectCode()}">PRJ</div>
+                                <div class="small fw-medium" th:text="${p.title()}">Title</div>
+                            </td>
+                            <td class="small" th:text="${p.teamName()}">Team</td>
+                            <td style="min-width: 130px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1">
+                                        <div class="progress-bar progress-bar-teal" th:style="${'width:' + p.progressPercentage() + '%'}"></div>
+                                    </div>
+                                    <span class="tabular-nums small" th:text="${#numbers.formatDecimal(p.progressPercentage(), 1, 0) + '%'}">0%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-tag"
+                                      th:classappend="${p.qualificationStatus().name() == 'QUALIFIED' ? 'status-success' : (p.qualificationStatus().name() == 'NOT_QUALIFIED' ? 'status-danger' : 'status-neutral')}"
+                                      th:text="${p.qualificationStatus()}">PENDING</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Upcoming Supervision Meetings</h2>
+                    <a th:href="@{/advisor/meetings}" class="btn btn-sm btn-outline-secondary">Manage</a>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(upcomingMeetings)}" class="small text-muted">No upcoming meetings scheduled.</div>
+                    <div th:each="m : ${upcomingMeetings}" class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="tabular-nums small fw-semibold" th:text="${#temporals.format(m.meetingDate(), 'yyyy-MM-dd') + ' · ' + m.startTime()}">Date</span>
+                            <span class="status-tag status-info" th:text="${m.status()}">CONFIRMED</span>
+                        </div>
+                        <div class="small fw-medium" th:text="${m.teamName()}">Team</div>
+                        <div class="small text-muted" th:text="${m.agenda()}">Agenda</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Overdue Deliverables</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(overdueMilestones)}" class="small text-muted">All milestones are on track.</div>
+                    <div th:each="om : ${overdueMilestones}" class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span class="fw-semibold" th:text="${om.projectCode() + ' · ' + om.title()}">Milestone</span>
+                            <span class="tabular-nums text-danger" th:text="${#temporals.format(om.dueDate(), 'yyyy-MM-dd')}">Due</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

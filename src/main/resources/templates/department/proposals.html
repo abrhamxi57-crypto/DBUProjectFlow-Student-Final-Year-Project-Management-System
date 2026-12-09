@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-proposals', ~{::section})}">
+<body>
+<section>
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <div>
+                <h2 class="h6 fw-semibold mb-0">Department Proposal Submissions</h2>
+                <span class="text-muted small">Inspect full specifications, version history, and record approvals or revision requests</span>
+            </div>
+            <input type="text" class="form-control form-control-sm" style="width: 240px;" data-table-filter="#deptProposalsTable" placeholder="Filter proposals...">
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle" id="deptProposalsTable">
+                <thead>
+                <tr>
+                    <th>Project / Team</th>
+                    <th>Proposal Title</th>
+                    <th>Version</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(proposals)}">
+                    <td colspan="6" class="text-center text-muted py-4">No proposals submitted yet.</td>
+                </tr>
+                <tr th:each="p : ${proposals}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${p.projectCode()}">PRJ</div>
+                        <div class="small text-muted" th:text="${p.teamName()}">Team</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium" th:text="${p.title()}">Proposal Title</div>
+                        <div class="small text-muted" th:text="${#strings.abbreviate(p.abstractText(), 90)}">Abstract</div>
+                    </td>
+                    <td class="tabular-nums small" th:text="${'v' + p.versionNumber()}">v1</td>
+                    <td>
+                        <span class="status-tag"
+                              th:classappend="${p.status().name() == 'APPROVED' ? 'status-success' : (p.status().name() == 'REJECTED' ? 'status-danger' : (p.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : 'status-info'))}"
+                              th:text="${p.status()}">SUBMITTED</span>
+                    </td>
+                    <td class="tabular-nums small text-muted"
+                        th:text="${p.submittedAt() != null ? #temporals.format(p.submittedAt(), 'yyyy-MM-dd') : 'Draft'}">Date</td>
+                    <td>
+                        <a th:href="@{/department/proposals/{id}(id=${p.id()})}" class="btn btn-sm btn-outline-primary">
+                            Inspect &amp; Review
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

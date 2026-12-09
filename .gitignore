@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+storage/
+.playwright-cli/
+*.log
+.env
+.DS_Store

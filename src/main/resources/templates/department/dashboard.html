@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-dashboard', ~{::section})}">
+<body>
+<section>
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Final-Year Students</div>
+                <div class="kpi-value tabular-nums" th:text="${totalStudents}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums fw-medium" th:text="${totalTeams}">0</span> formed teams</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Active Supervision</div>
+                <div class="kpi-value tabular-nums" th:text="${activeProjects}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums fw-medium text-success" th:text="${approvedProposals}">0</span> approved proposals</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Proposals Pending</div>
+                <div class="kpi-value tabular-nums" th:text="${pendingProposals}">0</div>
+                <div class="kpi-meta">Awaiting review or revision</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Defense Readiness</div>
+                <div class="kpi-value tabular-nums text-success" th:text="${qualifiedCount}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums text-danger" th:text="${notQualifiedCount}">0</span> not qualified</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-5">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Project Lifecycle Distribution</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div style="height: 260px; position: relative;">
+                        <canvas id="deptStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-7">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Advisor Supervision Workload vs Capacity</h2>
+                        <span class="text-muted small">Assigned project teams per faculty advisor</span>
+                    </div>
+                    <a th:href="@{/department/advisors}" class="btn btn-sm btn-outline-secondary">Assign Advisors</a>
+                </div>
+                <div class="surface-card-body">
+                    <div style="height: 260px; position: relative;">
+                        <canvas id="deptAdvisorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Overdue Milestones -->
+        <div class="col-12 col-lg-6">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Overdue Project Milestones</h2>
+                    <span class="status-tag status-warning tabular-nums" th:text="${#lists.size(overdueMilestones) + ' Overdue'}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Milestone</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(overdueMilestones)}">
+                            <td colspan="4" class="text-center text-muted py-4">No overdue milestones in this department.</td>
+                        </tr>
+                        <tr th:each="m : ${overdueMilestones}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${m.projectCode()}">PRJ</div>
+                                <div class="small text-muted" th:text="${m.projectTitle()}">Title</div>
+                            </td>
+                            <td class="small fw-medium" th:text="${m.title()}">Chapter 1</td>
+                            <td class="tabular-nums small text-danger" th:text="${#temporals.format(m.dueDate(), 'yyyy-MM-dd')}">Date</td>
+                            <td><span class="status-tag status-danger" th:text="${m.status()}">IN_PROGRESS</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Defenses -->
+        <div class="col-12 col-lg-6">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Department Defense Sessions</h2>
+                    <a th:href="@{/department/defenses}" class="btn btn-sm btn-primary">Manage Schedule</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Date &amp; Time</th>
+                            <th>Mode / Venue</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(upcomingDefenses)}">
+                            <td colspan="4" class="text-center text-muted py-4">No defenses scheduled yet.</td>
+                        </tr>
+                        <tr th:each="d : ${upcomingDefenses}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${d.projectCode()}">PRJ</div>
+                                <div class="small text-muted" th:text="${d.teamName()}">Team</div>
+                            </td>
+                            <td class="tabular-nums small">
+                                <div th:text="${#temporals.format(d.defenseDate(), 'yyyy-MM-dd')}">2026-06-10</div>
+                                <div class="text-muted" th:text="${d.startTime() + ' – ' + d.endTime()}">09:00</div>
+                            </td>
+                            <td class="small">
+                                <div th:text="${d.defenseMode()}">IN_PERSON</div>
+                                <div class="text-muted" th:text="${d.roomDisplay() != null ? d.roomDisplay() : 'Online'}">Room</div>
+                            </td>
+                            <td><span class="status-tag status-info" th:text="${d.status()}">SCHEDULED</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof Chart === "undefined") return;
+
+            const statusCanvas = document.getElementById("deptStatusChart");
+            if (statusCanvas) {
+                new Chart(statusCanvas, {
+                    type: "doughnut",
+                    data: {
+                        labels: /*[[${statusLabels}]]*/ [],
+                        datasets: [{
+                            data: /*[[${statusValues}]]*/ [],
+                            backgroundColor: ["#64748b", "#0d9488", "#3730a3", "#0f2147", "#16a34a"],
+                            borderWidth: 2,
+                            borderColor: "#ffffff"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "62%",
+                        plugins: { legend: { position: "bottom" } }
+                    }
+                });
+            }
+
+            const advisorCanvas = document.getElementById("deptAdvisorChart");
+            if (advisorCanvas) {
+                new Chart(advisorCanvas, {
+                    type: "bar",
+                    data: {
+                        labels: /*[[${advisorLabels}]]*/ [],
+                        datasets: [
+                            {
+                                label: "Assigned Teams",
+                                data: /*[[${advisorLoads}]]*/ [],
+                                backgroundColor: "#0d9488",
+                                borderRadius: 5
+                            },
+                            {
+                                label: "Max Capacity",
+                                data: /*[[${advisorCaps}]]*/ [],
+                                backgroundColor: "#cbd5e1",
+                                borderRadius: 5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+                    }
+                });
+            }
+        });
+    </script>
+</section>
+</body>
+</html>

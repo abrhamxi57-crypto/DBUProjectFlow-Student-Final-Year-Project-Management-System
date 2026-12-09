@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-settings', ~{::section})}">
+<body>
+<section>
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <div>
+                <h2 class="h6 fw-semibold mb-0">Institutional Policy Parameters</h2>
+                <span class="text-muted small">Changes apply immediately across team formation, plagiarism gates, and supervision rules</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Policy Key</th>
+                    <th>Description</th>
+                    <th>Value</th>
+                    <th>Last Updated</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${settings}">
+                    <td class="code-text fw-semibold" th:text="${s.settingKey}">key</td>
+                    <td class="small text-muted" th:text="${s.description}">description</td>
+                    <td colspan="3">
+                        <form th:action="@{/admin/settings}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                            <input type="hidden" name="settingKey" th:value="${s.settingKey}">
+                            <input type="text" name="settingValue" class="form-control form-control-sm" style="width: 240px;" th:value="${s.settingValue}" required>
+                            <span class="small text-muted tabular-nums" th:text="${#temporals.format(s.updatedAt, 'yyyy-MM-dd HH:mm')}">Date</span>
+                            <button type="submit" class="btn btn-sm btn-primary ms-auto">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

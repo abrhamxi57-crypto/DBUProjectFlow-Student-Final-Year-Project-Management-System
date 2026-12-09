@@ -1,0 +1,70 @@
+server:
+  port: ${SERVER_PORT:3000}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        name: DBU_FYP_SESSION
+
+spring:
+  application:
+    name: dbu-fyp-supervision
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:dbu_supervision}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  storage:
+    dir: ${FILE_STORAGE_DIR:./storage/uploads}
+  seed:
+    demo: ${APP_SEED_DEMO:false}
+  mail:
+    from: ${MAIL_FROM:noreply-fyp@dbu.edu.et}
+  security:
+    login-rate-limit-max-attempts: 10
+    login-rate-limit-window-minutes: 15

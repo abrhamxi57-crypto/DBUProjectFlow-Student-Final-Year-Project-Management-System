@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-defenses', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4 mb-4">
+        <!-- Schedule Defense Form -->
+        <div class="col-12 col-xl-5">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Schedule Project Defense</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/defenses/schedule}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Qualified Project *</label>
+                            <select name="projectId" class="form-select form-select-sm" required>
+                                <option value="">Select project...</option>
+                                <option th:each="p : ${projects}" th:value="${p.id()}"
+                                        th:text="${p.projectCode() + ' · ' + p.teamName() + ' [' + p.qualificationStatus() + ']'}">PRJ</option>
+                            </select>
+                            <div class="form-text small">Only advisor-qualified projects can be scheduled.</div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Defense Mode *</label>
+                                <select name="defenseMode" class="form-select form-select-sm" required>
+                                    <option th:each="m : ${modes}" th:value="${m}" th:text="${m}">IN_PERSON</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Room (In-Person/Hybrid)</label>
+                                <select name="roomId" class="form-select form-select-sm">
+                                    <option value="">Online Only / None</option>
+                                    <option th:each="r : ${rooms}" th:value="${r.id}"
+                                            th:text="${r.building + ' - ' + r.roomNumber + ' (Cap ' + r.capacity + ')'}">Room</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">Date *</label>
+                                <input type="date" name="defenseDate" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">Start Time *</label>
+                                <input type="time" name="startTime" class="form-control form-control-sm" required value="09:00">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">End Time *</label>
+                                <input type="time" name="endTime" class="form-control form-control-sm" required value="10:00">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Online Meeting URL (Online/Hybrid)</label>
+                            <input type="url" name="onlineMeetingUrl" class="form-control form-control-sm" placeholder="https://meet.dbu.edu.et/...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Defense Instructions</label>
+                            <textarea name="instructions" rows="2" class="form-control form-control-sm"
+                                      placeholder="15 min presentation + 10 min live demo + 15 min Q&A"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Schedule Defense Session</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add Room -->
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Add Defense Room</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/rooms}" method="post" class="row g-2">
+                        <div class="col-6">
+                            <input type="text" name="building" class="form-control form-control-sm" placeholder="Building name" required>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" name="roomNumber" class="form-control form-control-sm" placeholder="Room #" required>
+                        </div>
+                        <div class="col-3">
+                            <input type="number" name="capacity" min="5" max="300" value="30" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-8">
+                            <input type="text" name="equipment" class="form-control form-control-sm" placeholder="Projector, Smartboard...">
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Add Room</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduled Defenses -->
+        <div class="col-12 col-xl-7">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Scheduled Defense Timetable</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project &amp; Panel</th>
+                            <th>Schedule &amp; Venue</th>
+                            <th>Outcome Update</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(defenses)}">
+                            <td colspan="3" class="text-center text-muted py-4">No defense sessions scheduled yet.</td>
+                        </tr>
+                        <tr th:each="d : ${defenses}">
+                            <td>
+                                <div class="code-text fw-semibold" th:text="${d.projectCode()}">PRJ</div>
+                                <div class="small fw-medium" th:text="${d.teamName()}">Team</div>
+                                <div class="small text-muted" th:text="${'Advisor: ' + (d.advisorName() != null ? d.advisorName() : '—')}">Adv</div>
+                                <div th:if="${!#lists.isEmpty(d.examiners())}" class="small text-primary mt-1">
+                                    Panel: <span th:each="ex, st : ${d.examiners()}" th:text="${ex.examinerName() + (!st.last ? ', ' : '')}">Ex</span>
+                                </div>
+                            </td>
+                            <td class="small">
+                                <div class="tabular-nums fw-semibold" th:text="${#temporals.format(d.defenseDate(), 'yyyy-MM-dd')}">Date</div>
+                                <div class="tabular-nums text-muted" th:text="${d.startTime() + ' – ' + d.endTime()}">Time</div>
+                                <div th:text="${d.defenseMode() + (d.roomDisplay() != null ? ' · ' + d.roomDisplay() : '')}">Mode</div>
+                                <span class="status-tag status-info mt-1" th:text="${d.status()}">SCHEDULED</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/department/defenses/{id}/outcome(id=${d.id()})}" method="post" class="d-flex flex-column gap-1">
+                                    <select name="status" class="form-select form-select-sm">
+                                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${st == d.status()}">COMPLETED</option>
+                                    </select>
+                                    <input type="text" name="attendanceSummary" class="form-control form-control-sm"
+                                           th:value="${d.attendanceSummary()}" placeholder="Attendance / session summary">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Registered Defense Rooms</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Building</th>
+                            <th>Room</th>
+                            <th>Capacity</th>
+                            <th>Equipment</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${allRooms}">
+                            <td class="fw-medium" th:text="${r.building}">ICT</td>
+                            <td class="code-text" th:text="${r.roomNumber}">101</td>
+                            <td class="tabular-nums small" th:text="${r.capacity}">30</td>
+                            <td class="small text-muted" th:text="${r.equipment != null ? r.equipment : '—'}">Projector</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

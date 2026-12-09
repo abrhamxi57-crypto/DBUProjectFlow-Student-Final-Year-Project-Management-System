@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-proposals', ~{::section})}">
+<body>
+<section>
+    <div th:if="${project == null}" class="surface-card p-4 text-center">
+        <h2 class="h6 fw-bold mb-1">No Active Project Yet</h2>
+        <p class="small text-muted mb-3">Create or join a team first to unlock project proposal submission.</p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to My Team</a>
+    </div>
+
+    <div th:if="${project != null}" class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Structured Project Proposal Form</h2>
+                        <span class="text-muted small" th:text="${project.projectCode() + ' · ' + project.teamName()}">PRJ</span>
+                    </div>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/student/proposals/save}" th:object="${proposalForm}" method="post" data-loading-form>
+                        <input type="hidden" name="projectId" th:value="${project.id()}">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Project Title *</label>
+                            <input type="text" class="form-control form-control-sm" th:field="*{title}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Abstract *</label>
+                            <textarea class="form-control form-control-sm" rows="3" th:field="*{abstractText}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Background *</label>
+                            <textarea class="form-control form-control-sm" rows="3" th:field="*{background}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Problem Statement *</label>
+                            <textarea class="form-control form-control-sm" rows="3" th:field="*{problemStatement}" required></textarea>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">General Objectives *</label>
+                                <textarea class="form-control form-control-sm" rows="3" th:field="*{generalObjectives}" required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Specific Objectives *</label>
+                                <textarea class="form-control form-control-sm" rows="3" th:field="*{specificObjectives}" required></textarea>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Scope &amp; Delimitation *</label>
+                            <textarea class="form-control form-control-sm" rows="2" th:field="*{scope}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Methodology &amp; Tools *</label>
+                            <textarea class="form-control form-control-sm" rows="3" th:field="*{methodology}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Expected Outcomes *</label>
+                            <textarea class="form-control form-control-sm" rows="2" th:field="*{expectedOutcomes}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">References *</label>
+                            <textarea class="form-control form-control-sm" rows="2" th:field="*{referencesText}" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Revision Note (Optional)</label>
+                            <input type="text" class="form-control form-control-sm" th:field="*{changeNote}" placeholder="Describe changes made in this revision">
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" name="submitNow" value="false" class="btn btn-outline-secondary btn-sm">
+                                Save as Draft
+                            </button>
+                            <button type="submit" name="submitNow" value="true" class="btn btn-primary btn-sm">
+                                Submit Proposal for Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <!-- Proposal Status & History -->
+            <div class="surface-card mb-4">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Submission Status</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(proposals)}" class="small text-muted">No proposal saved yet.</div>
+                    <div th:each="p : ${proposals}" class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="code-text fw-semibold" th:text="${'v' + p.versionNumber()}">v1</span>
+                            <span class="status-tag"
+                                  th:classappend="${p.status().name() == 'APPROVED' ? 'status-success' : (p.status().name() == 'REJECTED' ? 'status-danger' : (p.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : 'status-info'))}"
+                                  th:text="${p.status()}">SUBMITTED</span>
+                        </div>
+                        <div class="small fw-medium" th:text="${p.title()}">Title</div>
+                        <div class="tabular-nums text-muted" style="font-size: 0.72rem;"
+                             th:text="${'Updated ' + #temporals.format(p.updatedAt(), 'yyyy-MM-dd HH:mm')}">Date</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback from Advisor / Department -->
+            <div class="surface-card mb-4" th:if="${latestReviews != null}">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Reviewer Feedback</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(latestReviews)}" class="small text-muted">No review comments recorded yet.</div>
+                    <div th:each="r : ${latestReviews}" class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold" th:text="${r.reviewerUser.fullName}">Reviewer</span>
+                            <span class="status-tag status-info" th:text="${r.decision}">DECISION</span>
+                        </div>
+                        <div class="small text-muted" th:text="${r.comments}">Comments</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Snapshot Versions -->
+            <div class="surface-card" th:if="${versions != null && !#lists.isEmpty(versions)}">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Version Snapshots</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:each="v : ${versions}" class="small border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="code-text fw-semibold" th:text="${'v' + v.versionNumber}">v1</span>
+                            <span class="text-muted tabular-nums" th:text="${#temporals.format(v.createdAt, 'MMM dd HH:mm')}">Date</span>
+                        </div>
+                        <div class="text-muted" th:text="${v.changeNote != null ? v.changeNote : v.statusAtSnapshot}">Snapshot</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

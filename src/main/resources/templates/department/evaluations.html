@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-evaluations', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4 mb-4">
+        <!-- Evaluation Criteria Weights -->
+        <div class="col-12 col-xl-6">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Department Evaluation Rubric</h2>
+                        <span class="text-muted small">Active criteria weights must sum to exactly 100.0%</span>
+                    </div>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/evaluations/criteria}" method="post" data-loading-form>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-clean align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Criterion</th>
+                                    <th>Max</th>
+                                    <th style="width: 120px;">Weight (%)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="c : ${criteria}">
+                                    <td>
+                                        <div class="fw-medium small" th:text="${c.name}">Criterion</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;" th:text="${c.description}">Desc</div>
+                                    </td>
+                                    <td class="tabular-nums small" th:text="${c.maxScore}">100</td>
+                                    <td>
+                                        <input type="number" step="0.5" min="0" max="100"
+                                               th:name="${'weight_' + c.id}" th:value="${c.weightPercentage}"
+                                               class="form-control form-control-sm tabular-nums" required>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save Rubric Weights (100%)</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Scale -->
+        <div class="col-12 col-xl-6">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Department Grading Scale</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Letter</th>
+                            <th>Score Range</th>
+                            <th>Grade Point</th>
+                            <th>Standing</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="g : ${gradeScales}">
+                            <td class="fw-bold code-text" th:text="${g.letterGrade}">A+</td>
+                            <td class="tabular-nums small" th:text="${g.minScore + ' – ' + g.maxScore}">90 - 100</td>
+                            <td class="tabular-nums small" th:text="${g.gradePoint}">4.0</td>
+                            <td class="small text-muted" th:text="${g.description}">Excellent</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Grade Release Control -->
+    <div class="surface-card mb-4">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Publish Official Project Grades</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Team</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                    <th>Publication Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${projects}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${p.projectCode()}">PRJ</div>
+                        <div class="small text-muted" th:text="${p.title()}">Title</div>
+                    </td>
+                    <td class="small fw-medium" th:text="${p.teamName()}">Team</td>
+                    <td class="tabular-nums small" th:text="${#numbers.formatDecimal(p.progressPercentage(), 1, 0) + '%'}">80%</td>
+                    <td><span class="status-tag status-info" th:text="${p.status()}">DEFENDED</span></td>
+                    <td>
+                        <form th:action="@{/department/evaluations/publish/{id}(id=${p.id()})}" method="post"
+                              data-confirm="Publishing locks evaluations and releases official grades to students. Proceed?">
+                            <button type="submit" class="btn btn-sm btn-teal">
+                                <i class="bi bi-check2-circle me-1"></i> Publish Grades
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Submitted Evaluations Register -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Submitted Advisor &amp; Examiner Evaluations</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Evaluator</th>
+                    <th>Role</th>
+                    <th>Weighted Score</th>
+                    <th>Letter Grade</th>
+                    <th>Publication</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(evaluations)}">
+                    <td colspan="6" class="text-center text-muted py-4">No evaluations submitted yet.</td>
+                </tr>
+                <tr th:each="e : ${evaluations}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${e.projectCode()}">PRJ</div>
+                        <div class="small text-muted" th:text="${e.projectTitle()}">Title</div>
+                    </td>
+                    <td class="small fw-medium" th:text="${e.evaluatorName()}">Evaluator</td>
+                    <td><span class="status-tag status-neutral" th:text="${e.evaluatorType()}">EXAMINER</span></td>
+                    <td class="tabular-nums fw-semibold" th:text="${#numbers.formatDecimal(e.totalWeightedScore(), 1, 2) + '%'}">86.50%</td>
+                    <td class="code-text fw-bold" th:text="${e.letterGrade()}">A</td>
+                    <td>
+                        <span th:if="${e.published()}" class="status-tag status-success">Published</span>
+                        <span th:unless="${e.published()}" class="status-tag status-warning">Pending Release</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

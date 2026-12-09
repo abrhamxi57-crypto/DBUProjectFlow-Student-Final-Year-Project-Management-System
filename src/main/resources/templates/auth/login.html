@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In · DBUProjectFlow</title>
+    <link rel="icon" type="image/png" th:href="@{/images/dbu-logo.png}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 p-3">
+<div class="surface-card p-4 p-md-5" style="max-width: 440px; width: 100%;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <img th:src="@{/images/dbu-logo.png}" alt="Debre Berhan University Logo" width="52" height="36" style="object-fit: contain;">
+        <div>
+            <div class="fw-bold font-display" style="color: var(--dbu-navy);">DBUProjectFlow</div>
+            <div class="small text-muted">Final-Year Project Supervision Portal</div>
+        </div>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger small py-2 mb-3" role="alert">
+        Invalid institutional email or password, or account is deactivated.
+    </div>
+    <div th:if="${param.rateLimited}" class="alert alert-warning small py-2 mb-3" role="alert">
+        Too many authentication attempts. Please wait a few minutes before retrying.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-info small py-2 mb-3" role="alert">
+        You have been signed out securely.
+    </div>
+    <div th:if="${successMessage != null}" class="alert alert-success small py-2 mb-3" role="alert" th:text="${successMessage}">
+        Success
+    </div>
+
+    <form th:action="@{/login}" method="post" data-loading-form="true">
+        <div class="mb-3">
+            <label for="email" class="form-label small fw-semibold">Institutional Email</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="name@dbu.edu.et" required autofocus>
+        </div>
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="form-label small fw-semibold mb-0">Password</label>
+                <a th:href="@{/forgot-password}" class="small text-decoration-none">Forgot password?</a>
+            </div>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 mt-2">Sign In</button>
+    </form>
+
+    <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
+        <a th:href="@{/}" class="text-decoration-none text-secondary"><i class="bi bi-arrow-left me-1"></i>College Home</a>
+        <span>Role-Based Access Control</span>
+    </div>
+</div>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

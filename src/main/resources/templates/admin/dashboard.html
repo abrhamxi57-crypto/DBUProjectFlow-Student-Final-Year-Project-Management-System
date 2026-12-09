@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-dashboard', ~{::section})}">
+<body>
+<section>
+    <!-- KPI Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Registered Users</div>
+                <div class="kpi-value tabular-nums" th:text="${totalUsers}">0</div>
+                <div class="kpi-meta"><span class="tabular-nums fw-medium text-success" th:text="${activeUsers}">0</span> active accounts</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Computing Departments</div>
+                <div class="kpi-value tabular-nums" th:text="${totalDepartments}">5</div>
+                <div class="kpi-meta">Debre Berhan University</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Formed Student Teams</div>
+                <div class="kpi-value tabular-nums" th:text="${totalTeams}">0</div>
+                <div class="kpi-meta">Across active academic cycle</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Final-Year Projects</div>
+                <div class="kpi-value tabular-nums" th:text="${totalProjects}">0</div>
+                <div class="kpi-meta">Tracked end-to-end</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Chart -->
+        <div class="col-12 col-lg-7">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Projects by Computing Department</h2>
+                        <span class="text-muted small">Distribution across CS, IT, SE, IS, and DS</span>
+                    </div>
+                    <a th:href="@{/admin/departments}" class="btn btn-sm btn-outline-secondary">Configure Departments</a>
+                </div>
+                <div class="surface-card-body">
+                    <div style="height: 270px; position: relative;">
+                        <canvas id="adminDeptChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Quick Directory -->
+        <div class="col-12 col-lg-5">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">College Departments</h2>
+                    <a th:href="@{/admin/users}" class="btn btn-sm btn-primary">Manage Users</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Department</th>
+                            <th>Team Deadline</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="dept : ${departments}">
+                            <td class="code-text fw-semibold" th:text="${dept.code}">CS</td>
+                            <td th:text="${dept.name}">Computer Science</td>
+                            <td class="tabular-nums small text-muted"
+                                th:text="${dept.teamFormationDeadline != null ? #temporals.format(dept.teamFormationDeadline, 'yyyy-MM-dd') : 'Open'}">2026-01-01</td>
+                            <td>
+                                <span th:if="${dept.active}" class="status-tag status-success">Active</span>
+                                <span th:unless="${dept.active}" class="status-tag status-neutral">Inactive</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Security & System Audit Logs -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <div>
+                <h2 class="h6 fw-semibold mb-0">Recent Audit Activity</h2>
+                <span class="text-muted small">Latest authentication, governance, and administrative actions</span>
+            </div>
+            <a th:href="@{/admin/audit-logs}" class="btn btn-sm btn-outline-secondary">View Full Ledger</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentAuditLogs)}">
+                    <td colspan="5" class="text-center text-muted py-4">No audit events recorded yet.</td>
+                </tr>
+                <tr th:each="log : ${recentAuditLogs}">
+                    <td class="tabular-nums small text-muted" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+                    <td class="small fw-medium" th:text="${log.actorEmail != null ? log.actorEmail : 'System'}">admin@dbu.edu.et</td>
+                    <td><span class="status-tag status-info" th:text="${log.action}">ACTION</span></td>
+                    <td class="code-text" th:text="${log.entityType + (log.entityId != null ? ' #' + log.entityId : '')}">User</td>
+                    <td class="small text-muted" th:text="${log.details}">Details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            const canvas = document.getElementById("adminDeptChart");
+            if (!canvas || typeof Chart === "undefined") return;
+            const labels = /*[[${deptNames}]]*/ [];
+            const counts = /*[[${deptCounts}]]*/ [];
+            new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Final-Year Projects",
+                        data: counts,
+                        backgroundColor: "#0f2147",
+                        borderRadius: 6,
+                        maxBarThickness: 48
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        });
+    </script>
+</section>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-proposals', ~{::section})}">
+<body>
+<section>
+    <div th:if="${#lists.isEmpty(proposals)}" class="surface-card p-4 text-center text-muted">
+        No proposals found for your assigned teams.
+    </div>
+
+    <div th:each="p : ${proposals}" class="surface-card mb-4">
+        <div class="surface-card-header">
+            <div>
+                <div class="code-text text-muted small" th:text="${p.projectCode() + ' · ' + p.teamName() + ' · v' + p.versionNumber()}">PRJ</div>
+                <h2 class="h5 fw-bold mb-0" th:text="${p.title()}">Proposal Title</h2>
+            </div>
+            <span class="status-tag"
+                  th:classappend="${p.status().name() == 'APPROVED' ? 'status-success' : (p.status().name() == 'REJECTED' ? 'status-danger' : (p.status().name() == 'REVISION_REQUIRED' ? 'status-warning' : 'status-info'))}"
+                  th:text="${p.status()}">SUBMITTED</span>
+        </div>
+        <div class="surface-card-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-8">
+                    <p class="small mb-2"><strong>Abstract:</strong> <span class="text-muted" th:text="${p.abstractText()}">Abstract</span></p>
+                    <p class="small mb-2"><strong>Problem Statement:</strong> <span class="text-muted" th:text="${p.problemStatement()}">Problem</span></p>
+                    <p class="small mb-2"><strong>General &amp; Specific Objectives:</strong>
+                        <span class="text-muted" th:text="${p.generalObjectives() + ' | ' + p.specificObjectives()}">Objectives</span></p>
+                    <p class="small mb-2"><strong>Methodology:</strong> <span class="text-muted" th:text="${p.methodology()}">Methodology</span></p>
+                    <p class="small mb-0"><strong>Scope &amp; Expected Outcomes:</strong>
+                        <span class="text-muted" th:text="${p.scope() + ' — ' + p.expectedOutcomes()}">Scope</span></p>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <form th:action="@{/advisor/proposals/{id}/review(id=${p.id()})}" method="post" class="border rounded p-3 bg-light" data-loading-form>
+                        <h3 class="h6 fw-semibold mb-3">Record Advisor Review</h3>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Decision *</label>
+                            <select name="decision" class="form-select form-select-sm" required>
+                                <option th:each="d : ${decisions}" th:value="${d}" th:text="${d}">APPROVE</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Feedback / Revision Notes *</label>
+                            <textarea name="comments" rows="3" class="form-control form-control-sm" required
+                                      placeholder="Technical review feedback for the team..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

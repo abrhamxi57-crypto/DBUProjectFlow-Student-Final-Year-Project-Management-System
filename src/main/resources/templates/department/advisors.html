@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-advisors', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4 mb-4">
+        <!-- Assign Advisor Form -->
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Assign Academic Advisor</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/advisors/assign}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Project Team *</label>
+                            <select name="projectId" class="form-select form-select-sm" required>
+                                <option value="">Select project...</option>
+                                <option th:each="p : ${projects}" th:value="${p.id()}"
+                                        th:text="${p.projectCode() + ' · ' + p.teamName() + (p.advisorName() != null ? ' (Current: ' + p.advisorName() + ')' : ' (Unassigned)')}">
+                                    Project
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Academic Advisor *</label>
+                            <select name="advisorId" class="form-select form-select-sm" required>
+                                <option value="">Select faculty advisor...</option>
+                                <option th:each="w : ${workloads}" th:value="${w.advisorId}"
+                                        th:text="${w.fullName + ' (' + w.currentAssignedTeams + '/' + w.maxTeamCapacity + ' teams)'}">
+                                    Advisor
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Assignment Rationale</label>
+                            <textarea name="rationale" rows="3" class="form-control form-control-sm"
+                                      placeholder="Topic alignment, expertise match, or workload balancing note..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Assign Advisor</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advisor Workload Table -->
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Faculty Workload &amp; Capacity</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Advisor</th>
+                            <th>Rank &amp; Specialization</th>
+                            <th>Teach Hrs</th>
+                            <th>Assigned / Cap</th>
+                            <th>Utilization</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="w : ${workloads}">
+                            <td>
+                                <div class="fw-medium" th:text="${w.fullName}">Name</div>
+                                <div class="code-text text-muted" th:text="${w.employeeId}">EMP</div>
+                            </td>
+                            <td class="small">
+                                <div class="fw-medium" th:text="${w.academicRank}">Lecturer</div>
+                                <div class="text-muted" th:text="${w.specialization}">AI</div>
+                            </td>
+                            <td class="tabular-nums small" th:text="${w.teachingCreditHours + ' cr'}">12</td>
+                            <td class="tabular-nums small fw-semibold" th:text="${w.currentAssignedTeams + ' / ' + w.maxTeamCapacity}">2 / 4</td>
+                            <td style="min-width: 150px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1">
+                                        <div class="progress-bar progress-bar-teal" role="progressbar"
+                                             th:style="${'width:' + w.utilizationPercent + '%'}"
+                                             th:attr="aria-valuenow=${w.utilizationPercent}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <span class="tabular-nums small text-muted" th:text="${w.utilizationPercent + '%'}">50%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supervision Activity Log -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Department Supervision Meetings Log</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Advisor</th>
+                    <th>Date &amp; Time</th>
+                    <th>Agenda</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(meetings)}">
+                    <td colspan="5" class="text-center text-muted py-4">No supervision meetings logged yet.</td>
+                </tr>
+                <tr th:each="m : ${meetings}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${m.projectCode()}">PRJ</div>
+                        <div class="small text-muted" th:text="${m.teamName()}">Team</div>
+                    </td>
+                    <td class="small fw-medium" th:text="${m.advisorName()}">Advisor</td>
+                    <td class="tabular-nums small" th:text="${#temporals.format(m.meetingDate(), 'yyyy-MM-dd') + ' · ' + m.startTime()}">Date</td>
+                    <td class="small" th:text="${m.agenda()}">Agenda</td>
+                    <td><span class="status-tag status-info" th:text="${m.status()}">CONFIRMED</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

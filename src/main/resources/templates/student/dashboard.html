@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('student-dashboard', ~{::section})}">
+<body>
+<section>
+    <!-- Pending Team Invitations Alert -->
+    <div th:if="${!#lists.isEmpty(pendingInvitations)}" class="surface-card mb-4 border-primary">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0 text-primary"><i class="bi bi-envelope-paper me-2"></i>Pending Team Invitations</h2>
+            <a th:href="@{/student/team}" class="btn btn-sm btn-primary">Respond in My Team</a>
+        </div>
+        <div class="surface-card-body py-2">
+            <div th:each="inv : ${pendingInvitations}" class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div class="small">
+                    <strong th:text="${inv.teamName()}">Team</strong>
+                    <span class="text-muted" th:text="${' · Invited by ' + inv.invitedByName()}">Inviter</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/student/team/invitations/{id}/respond(id=${inv.id()})}" method="post">
+                        <input type="hidden" name="accept" value="true">
+                        <button type="submit" class="btn btn-sm btn-teal">Accept</button>
+                    </form>
+                    <form th:action="@{/student/team/invitations/{id}/respond(id=${inv.id()})}" method="post">
+                        <input type="hidden" name="accept" value="false">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty state if no team yet -->
+    <div th:if="${team == null}" class="surface-card p-4 text-center mb-4">
+        <h2 class="h5 fw-bold mb-2">Form or Join Your Final-Year Project Team</h2>
+        <p class="text-muted small mb-3">
+            You belong to <strong th:text="${student.department.name}">Department</strong> (<span class="code-text" th:text="${student.studentIdNumber}">ID</span>).
+            Final-year projects require 3–4 students in the same department.
+        </p>
+        <a th:href="@{/student/team}" class="btn btn-primary btn-sm">Go to Team Formation</a>
+    </div>
+
+    <!-- Active Team & Project Overview -->
+    <div th:if="${team != null}">
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Project Team</div>
+                    <div class="h5 fw-bold mb-1" th:text="${team.teamName()}">Team</div>
+                    <div class="kpi-meta"><span class="code-text" th:text="${team.teamCode()}">TM</span> · <span th:text="${team.status()}">APPROVED</span></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Assigned Advisor</div>
+                    <div class="h6 fw-bold mb-1" th:text="${project != null && project.advisorName() != null ? project.advisorName() : 'Pending Assignment'}">Advisor</div>
+                    <div class="kpi-meta" th:text="${project != null && project.advisorEmail() != null ? project.advisorEmail() : 'Department will assign advisor'}">Email</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Milestone Progress</div>
+                    <div class="kpi-value tabular-nums" th:text="${project != null ? #numbers.formatDecimal(project.progressPercentage(), 1, 0) + '%' : '0%'}">0%</div>
+                    <div class="progress mt-2">
+                        <div class="progress-bar progress-bar-teal"
+                             th:style="${'width:' + (project != null ? project.progressPercentage() : 0) + '%'}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Defense Qualification</div>
+                    <div class="h5 fw-bold mb-1" th:text="${project != null ? project.qualificationStatus() : 'PENDING'}">PENDING</div>
+                    <div class="kpi-meta" th:text="${project != null ? 'Stage: ' + project.status() : ''}">Stage</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${project != null}">
+            <!-- Milestones Summary -->
+            <div class="col-12 col-lg-7">
+                <div class="surface-card h-100">
+                    <div class="surface-card-header">
+                        <div>
+                            <h2 class="h6 fw-semibold mb-0">Project Milestones</h2>
+                            <span class="text-muted small" th:text="${project.projectCode() + ' · ' + project.title()}">PRJ</span>
+                        </div>
+                        <a th:href="@{/student/milestones}" class="btn btn-sm btn-outline-primary">Open Milestones</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-clean align-middle">
+                            <thead>
+                            <tr>
+                                <th>Milestone</th>
+                                <th>Weight</th>
+                                <th>Due</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${milestones}">
+                                <td class="small fw-medium" th:text="${m.sequenceOrder() + '. ' + m.title()}">Milestone</td>
+                                <td class="tabular-nums small" th:text="${m.weightPercentage() + '%'}">10%</td>
+                                <td class="tabular-nums small" th:classappend="${m.overdue() ? 'text-danger fw-semibold' : 'text-muted'}"
+                                    th:text="${#temporals.format(m.dueDate(), 'yyyy-MM-dd')}">Date</td>
+                                <td>
+                                    <span class="status-tag"
+                                          th:classappend="${m.status().name() == 'COMPLETED' ? 'status-success' : (m.overdue() ? 'status-danger' : 'status-info')}"
+                                          th:text="${m.status()}">IN_PROGRESS</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meetings & Defense -->
+            <div class="col-12 col-lg-5">
+                <div class="surface-card mb-4">
+                    <div class="surface-card-header">
+                        <h2 class="h6 fw-semibold mb-0">Supervision Meetings</h2>
+                        <a th:href="@{/student/meetings}" class="btn btn-sm btn-outline-secondary">Request Meeting</a>
+                    </div>
+                    <div class="surface-card-body">
+                        <div th:if="${#lists.isEmpty(meetings)}" class="small text-muted">No supervision meetings scheduled yet.</div>
+                        <div th:each="mt : ${meetings}" class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="tabular-nums small fw-semibold" th:text="${#temporals.format(mt.meetingDate(), 'yyyy-MM-dd') + ' · ' + mt.startTime()}">Date</span>
+                                <span class="status-tag status-info" th:text="${mt.status()}">CONFIRMED</span>
+                            </div>
+                            <div class="small text-muted" th:text="${mt.agenda()}">Agenda</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="surface-card-header">
+                        <h2 class="h6 fw-semibold mb-0">Defense Timetable</h2>
+                        <a th:href="@{/student/defense}" class="btn btn-sm btn-outline-secondary">Details &amp; Grades</a>
+                    </div>
+                    <div class="surface-card-body">
+                        <div th:if="${#lists.isEmpty(defenses)}" class="small text-muted">Defense session has not been scheduled yet.</div>
+                        <div th:each="d : ${defenses}" class="small">
+                            <div class="fw-semibold tabular-nums" th:text="${#temporals.format(d.defenseDate(), 'yyyy-MM-dd') + ' · ' + d.startTime() + '–' + d.endTime()}">Date</div>
+                            <div class="text-muted" th:text="${d.defenseMode() + (d.roomDisplay() != null ? ' · ' + d.roomDisplay() : '')}">Mode</div>
+                            <span class="status-tag status-success mt-1" th:text="${d.status()}">SCHEDULED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

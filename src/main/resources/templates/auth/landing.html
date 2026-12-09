@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBUProjectFlow · Debre Berhan University FYP Supervision Portal</title>
+    <meta name="description" content="Official Final-Year Project Supervision, Proposal Review, Defense Scheduling, and Evaluation Portal for Debre Berhan University College of Computing.">
+    <link rel="icon" type="image/png" th:href="@{/images/dbu-logo.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="bg-white">
+<header class="border-bottom bg-white sticky-top">
+    <div class="container py-3 d-flex align-items-center justify-content-between gap-4">
+        <a th:href="@{/}" class="text-decoration-none d-flex align-items-center gap-2 text-nowrap flex-shrink-0">
+            <img th:src="@{/images/dbu-logo.png}" alt="Debre Berhan University Logo" width="44" height="31" style="object-fit: contain;">
+            <span class="fw-bold fs-6 font-display" style="color: var(--dbu-navy);">DBUProjectFlow</span>
+        </a>
+        <nav class="d-none md-flex d-md-flex align-items-center gap-4 small fw-medium text-secondary">
+            <a href="#lifecycle" class="text-decoration-none text-secondary text-nowrap">Lifecycle</a>
+            <a href="#departments" class="text-decoration-none text-secondary text-nowrap">Departments</a>
+            <a href="#roles" class="text-decoration-none text-secondary text-nowrap">Portals</a>
+            <a th:href="@{/forgot-password}" class="text-decoration-none text-secondary text-nowrap">Account Recovery</a>
+        </nav>
+        <div class="flex-shrink-0">
+            <a th:href="@{/login}" class="btn btn-primary btn-sm px-3 py-2 text-nowrap">Sign In</a>
+        </div>
+    </div>
+</header>
+
+<section class="py-5 border-bottom" style="background: #f8fafc;">
+    <div class="container py-lg-4">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6 d-flex flex-column justify-content-center">
+                <p class="text-uppercase small fw-semibold mb-2" style="color: var(--dbu-teal); letter-spacing: 0.06em;">
+                    Debre Berhan University · Academic Portal
+                </p>
+                <h1 class="display-6 fw-bold mb-3" style="color: var(--dbu-navy); text-wrap: balance;">
+                    Final-Year Project Supervision &amp; Defense Management
+                </h1>
+                <p class="text-secondary mb-4" style="max-width: 56ch;">
+                    An integrated institutional platform governing student team formation, structured proposal review,
+                    advisor allocation, weekly supervision logs, plagiarism verification, confidential examiner assignment,
+                    and final project evaluation across all five computing departments.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a th:href="@{/login}" class="btn btn-primary px-4 py-2">Access Portal</a>
+                    <a href="#departments" class="btn btn-outline-secondary px-4 py-2">Explore Departments</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="h-100 rounded-3 overflow-hidden border" style="min-height: 320px;">
+                    <img th:src="@{/images/dbu-computing-hero.jpg}"
+                         alt="Debre Berhan University Computing College collaboration hall"
+                         class="w-100 h-100 object-fit-cover">
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-4 pt-2">
+            <div class="col-6 col-md-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label">Academic Scope</div>
+                    <div class="kpi-value">5</div>
+                    <div class="kpi-meta">Computing Departments</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label">Team Policy</div>
+                    <div class="kpi-value">3–4</div>
+                    <div class="kpi-meta">Final-Year Members per Team</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label">Default Milestones</div>
+                    <div class="kpi-value">10</div>
+                    <div class="kpi-meta">Weighted Supervision Stages</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="kpi-card h-100">
+                    <div class="kpi-label">Role Portals</div>
+                    <div class="kpi-value">5</div>
+                    <div class="kpi-meta">RBAC-Enforced Workspaces</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="departments" class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="h4 fw-bold mb-1">College of Computing Departments</h2>
+            <p class="text-muted small mb-0">Each department administers independent project cohorts, evaluation rubrics, and defense schedules.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4" th:each="dept : ${departments}">
+                <div class="surface-card h-100 p-4">
+                    <div class="small text-muted mb-1 code-text" th:text="${dept.code}">CS</div>
+                    <h3 class="h6 fw-bold mb-2" th:text="${dept.name}">Department of Computer Science</h3>
+                    <p class="small text-secondary mb-0" th:text="${dept.description}">Description</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="lifecycle" class="py-5 border-top" style="background: #f8fafc;">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="h4 fw-bold mb-1">End-to-End Academic Governance</h2>
+            <p class="text-muted small mb-0">Enforced institutional rules across every milestone from registration to final grade publication.</p>
+        </div>
+        <div class="row g-3" id="roles">
+            <div class="col-md-4">
+                <div class="surface-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-people me-2 text-primary"></i>Teams &amp; Proposals</h3>
+                    <p class="small text-secondary mb-0">Verified 3–4 student teams, deadline enforcement, versioned proposal submissions, and complete review audit trails.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="surface-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-calendar-check me-2 text-primary"></i>Supervision &amp; Integrity</h3>
+                    <p class="small text-secondary mb-0">Capacity-aware advisor assignments, weekday meeting attendance logs, automated milestone progress, and plagiarism records.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="surface-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-mortarboard me-2 text-primary"></i>Defense &amp; Grading</h3>
+                    <p class="small text-secondary mb-0">Confidential examiner panels, conflict-free room/examiner scheduling, weighted 100% rubrics, and controlled grade release.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="border-top py-4 bg-white">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+        <span>Debre Berhan University · College of Computing</span>
+        <span>Student Final-Year Project Supervision Management System</span>
+    </div>
+</footer>
+</body>
+</html>

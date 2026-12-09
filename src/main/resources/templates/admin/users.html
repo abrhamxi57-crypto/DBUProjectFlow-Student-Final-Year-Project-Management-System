@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('admin-users', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <!-- Create User Form -->
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Provision New Account</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/admin/users}" th:object="${userForm}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Full Name *</label>
+                            <input type="text" class="form-control form-control-sm" th:field="*{fullName}" required placeholder="e.g., Bereket Alemu">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Institutional Email *</label>
+                            <input type="email" class="form-control form-control-sm" th:field="*{email}" required placeholder="name@dbu.edu.et">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Initial Password *</label>
+                                <input type="password" class="form-control form-control-sm" th:field="*{password}" minlength="8" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Phone</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{phone}" placeholder="+251...">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Role *</label>
+                                <select class="form-select form-select-sm" th:field="*{roleName}" id="createUserRoleSelect" required>
+                                    <option value="">Select role...</option>
+                                    <option th:each="r : ${roles}" th:value="${r.name}" th:text="${r.name}">STUDENT</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Department</label>
+                                <select class="form-select form-select-sm" th:field="*{departmentId}">
+                                    <option value="">College-wide / None</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}">CS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Student / Employee ID</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{identifierCode}" placeholder="DBU/CS/...">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Program (Students)</label>
+                                <select class="form-select form-select-sm" th:field="*{programId}">
+                                    <option value="">Default Dept Program</option>
+                                    <option th:each="p : ${programs}" th:value="${p.id}" th:text="${p.code + ' - ' + p.name}">Program</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Specialization</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{specialization}" placeholder="AI, Security, SE...">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Academic Rank</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{academicRank}" placeholder="Lecturer / Assoc. Prof">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">CGPA</label>
+                                <input type="number" step="0.01" min="0" max="4" class="form-control form-control-sm" th:field="*{cgpa}" placeholder="3.45">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">Teach Hrs</label>
+                                <input type="number" min="0" max="40" class="form-control form-control-sm" th:field="*{teachingCreditHours}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-medium">Capacity</label>
+                                <input type="number" min="1" max="20" class="form-control form-control-sm" th:field="*{maxCapacity}">
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" th:field="*{externalExaminer}" id="extExaminerCheck">
+                            <label class="form-check-label small" for="extExaminerCheck">External Examiner (for Examiner role)</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-person-plus me-1"></i> Create User Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Directory -->
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header flex-wrap">
+                    <h2 class="h6 fw-semibold mb-0">Institutional User Directory</h2>
+                    <form th:action="@{/admin/users}" method="get" class="d-flex flex-wrap gap-2">
+                        <input type="text" name="q" th:value="${q}" class="form-control form-control-sm" style="width: 180px;" placeholder="Search name or email...">
+                        <select name="role" class="form-select form-select-sm" style="width: 145px;">
+                            <option value="">All Roles</option>
+                            <option th:each="r : ${roles}" th:value="${r.name}" th:text="${r.name}" th:selected="${selectedRole == r.name}">ROLE</option>
+                        </select>
+                        <select name="departmentId" class="form-select form-select-sm" style="width: 165px;">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code}" th:selected="${selectedDepartmentId == d.id}">CS</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+                    </form>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Department</th>
+                            <th>Roles</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${usersPage.content.isEmpty()}">
+                            <td colspan="5" class="text-center text-muted py-4">No matching user accounts found.</td>
+                        </tr>
+                        <tr th:each="u : ${usersPage.content}">
+                            <td>
+                                <div class="fw-medium" th:text="${u.fullName()}">Name</div>
+                                <div class="small text-muted" th:text="${u.email()}">email@dbu.edu.et</div>
+                            </td>
+                            <td class="small" th:text="${u.departmentCode() != null ? u.departmentCode() : 'College-Wide'}">CS</td>
+                            <td>
+                                <span th:each="rn : ${u.roles()}" class="status-tag status-info me-1" th:text="${rn}">STUDENT</span>
+                            </td>
+                            <td>
+                                <span th:if="${u.active()}" class="status-tag status-success">Active</span>
+                                <span th:unless="${u.active()}" class="status-tag status-danger">Inactive</span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    <form th:action="@{/admin/users/{id}/role(id=${u.id()})}" method="post" class="d-flex gap-1">
+                                        <select name="roleName" class="form-select form-select-sm" style="width: 130px;" aria-label="Assign role">
+                                            <option th:each="r : ${roles}" th:value="${r.name}" th:text="${r.name}"
+                                                    th:selected="${u.roles().contains(r.name)}">ROLE</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Update Role">Save</button>
+                                    </form>
+                                    <form th:action="@{/admin/users/{id}/toggle-active(id=${u.id()})}" method="post"
+                                          data-confirm="Toggle activation status for this user account?">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${u.active() ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                                th:text="${u.active() ? 'Deactivate' : 'Activate'}">Toggle</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 border-top d-flex justify-content-between align-items-center" th:if="${usersPage.totalPages > 1}">
+                    <span class="small text-muted tabular-nums"
+                          th:text="${'Page ' + (usersPage.number + 1) + ' of ' + usersPage.totalPages + ' (' + usersPage.totalElements + ' users)'}">Page 1</span>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-secondary" th:classappend="${usersPage.first ? 'disabled' : ''}"
+                           th:href="@{/admin/users(q=${q},role=${selectedRole},departmentId=${selectedDepartmentId},page=${usersPage.number - 1})}">Previous</a>
+                        <a class="btn btn-outline-secondary" th:classappend="${usersPage.last ? 'disabled' : ''}"
+                           th:href="@{/admin/users(q=${q},role=${selectedRole},departmentId=${selectedDepartmentId},page=${usersPage.number + 1})}">Next</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

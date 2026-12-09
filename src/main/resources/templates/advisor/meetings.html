@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('advisor-meetings', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Schedule Confirmed Meeting</h2>
+                        <span class="text-muted small">Monday–Friday · ~30 min supervision session</span>
+                    </div>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/advisor/meetings/schedule}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Assigned Project *</label>
+                            <select name="projectId" class="form-select form-select-sm" required>
+                                <option value="">Select project...</option>
+                                <option th:each="p : ${projects}" th:value="${p.id()}"
+                                        th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Meeting Date (Mon–Fri) *</label>
+                            <input type="date" name="meetingDate" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">Start Time *</label>
+                                <input type="time" name="startTime" class="form-control form-control-sm" value="14:00" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-medium">End Time *</label>
+                                <input type="time" name="endTime" class="form-control form-control-sm" value="14:30" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Office / Room</label>
+                            <input type="text" name="location" class="form-control form-control-sm" placeholder="e.g., Block 3 Office 202">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Online URL (Optional)</label>
+                            <input type="url" name="onlineMeetingUrl" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Agenda *</label>
+                            <textarea name="agenda" rows="3" class="form-control form-control-sm" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Schedule Meeting</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Supervision Meetings, Attendance &amp; Notes</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div th:if="${#lists.isEmpty(meetings)}" class="small text-muted">No supervision meetings found.</div>
+                    <div th:each="m : ${meetings}" class="border rounded p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <span class="code-text fw-semibold" th:text="${m.projectCode()}">PRJ</span>
+                                <span class="fw-semibold" th:text="${' · ' + m.teamName()}">Team</span>
+                                <span class="text-muted small tabular-nums" th:text="${' · ' + #temporals.format(m.meetingDate(), 'yyyy-MM-dd') + ' ' + m.startTime() + '–' + m.endTime()}">Date</span>
+                            </div>
+                            <span class="status-tag status-info" th:text="${m.status()}">CONFIRMED</span>
+                        </div>
+                        <div class="small text-muted mb-3"><strong>Agenda:</strong> <span th:text="${m.agenda()}">Agenda</span></div>
+
+                        <form th:action="@{/advisor/meetings/{id}/update(id=${m.id()})}" method="post" class="border-top pt-3">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-medium">Status</label>
+                                    <select name="status" class="form-select form-select-sm">
+                                        <option th:each="st : ${meetingStatuses}" th:value="${st}" th:text="${st}" th:selected="${st == m.status()}">COMPLETED</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-medium">Reschedule Date</label>
+                                    <input type="date" name="meetingDate" class="form-control form-control-sm" th:value="${#temporals.format(m.meetingDate(), 'yyyy-MM-dd')}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-medium">Next Follow-up Date</label>
+                                    <input type="date" name="nextMeetingDate" class="form-control form-control-sm"
+                                           th:value="${m.nextMeetingDate() != null ? #temporals.format(m.nextMeetingDate(), 'yyyy-MM-dd') : ''}">
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-medium">Meeting Notes</label>
+                                    <textarea name="meetingNotes" rows="2" class="form-control form-control-sm" th:text="${m.meetingNotes()}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-medium">Follow-up Actions</label>
+                                    <textarea name="followUpActions" rows="2" class="form-control form-control-sm" th:text="${m.followUpActions()}"></textarea>
+                                </div>
+                            </div>
+                            <div class="mb-2" th:if="${teamsByProject[m.projectId()] != null}">
+                                <label class="form-label small fw-medium d-block">Team Attendance</label>
+                                <div class="row g-2">
+                                    <div th:each="mem : ${teamsByProject[m.projectId()].members()}" class="col-sm-6 col-md-4">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text text-truncate" style="max-width: 120px;" th:text="${mem.fullName()}">Student</span>
+                                            <select th:name="${'att_' + mem.studentId()}" class="form-select form-select-sm">
+                                                <option th:each="as : ${attendanceStatuses}" th:value="${as}" th:text="${as}">PRESENT</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary">Save Meeting Notes &amp; Attendance</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

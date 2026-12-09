@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('dept-examiners', ~{::section})}">
+<body>
+<section>
+    <div class="alert alert-light border d-flex align-items-center gap-2 mb-4 small">
+        <i class="bi bi-shield-lock text-primary"></i>
+        <span><strong>Confidentiality Control:</strong> Examiner assignments are strictly hidden from student dashboards and API responses unless explicitly released by the department.</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-4">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Assign Confidential Examiner</h2>
+                </div>
+                <div class="surface-card-body">
+                    <form th:action="@{/department/examiners/assign}" method="post" data-loading-form>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Project *</label>
+                            <select name="projectId" class="form-select form-select-sm" required>
+                                <option value="">Select project...</option>
+                                <option th:each="p : ${projects}" th:value="${p.id()}"
+                                        th:text="${p.projectCode() + ' · ' + p.teamName()}">PRJ</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Examiner *</label>
+                            <select name="examinerId" class="form-select form-select-sm" required>
+                                <option value="">Select examiner...</option>
+                                <option th:each="ex : ${examiners}" th:value="${ex.id}"
+                                        th:text="${ex.user.fullName + ' (' + ex.specialization + ' · ' + (ex.externalExaminer ? 'External' : 'Internal') + ')'}">Examiner</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Panel Role *</label>
+                            <select name="examinerRole" class="form-select form-select-sm" required>
+                                <option th:each="r : ${examinerRoles}" th:value="${r}" th:text="${r}">INTERNAL_EXAMINER</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Assign Examiner</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="h6 fw-semibold mb-0">Available Examiners &amp; Load</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                        <tr>
+                            <th>Examiner</th>
+                            <th>Rank &amp; Specialization</th>
+                            <th>Type</th>
+                            <th>Assigned / Cap</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ex : ${examiners}">
+                            <td>
+                                <div class="fw-medium" th:text="${ex.user.fullName}">Name</div>
+                                <div class="code-text text-muted" th:text="${ex.employeeId}">EX-01</div>
+                            </td>
+                            <td class="small">
+                                <div th:text="${ex.academicRank}">Assoc. Prof</div>
+                                <div class="text-muted" th:text="${ex.specialization}">Distributed Systems</div>
+                            </td>
+                            <td>
+                                <span th:if="${ex.externalExaminer}" class="status-tag status-warning">External</span>
+                                <span th:unless="${ex.externalExaminer}" class="status-tag status-info">Internal</span>
+                            </td>
+                            <td class="tabular-nums small fw-semibold"
+                                th:text="${(examinerWorkloads[ex.id] != null ? examinerWorkloads[ex.id] : 0) + ' / ' + ex.maxExamCapacity}">0 / 6</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Assignments Matrix -->
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Confidential Examiner Assignments by Project</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Team</th>
+                    <th>Advisor</th>
+                    <th>Assigned Examination Panel</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${projects}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${p.projectCode()}">PRJ</div>
+                        <div class="small text-muted" th:text="${p.title()}">Title</div>
+                    </td>
+                    <td class="small" th:text="${p.teamName()}">Team</td>
+                    <td class="small text-muted" th:text="${p.advisorName() != null ? p.advisorName() : 'Unassigned'}">Advisor</td>
+                    <td>
+                        <div th:if="${#lists.isEmpty(assignmentsByProject[p.id()])}" class="small text-muted">No examiners assigned yet.</div>
+                        <div th:each="a : ${assignmentsByProject[p.id()]}" class="d-flex align-items-center justify-content-between gap-2 py-1 border-bottom">
+                            <div class="small">
+                                <span class="fw-semibold" th:text="${a.examinerName()}">Examiner</span>
+                                <span class="text-muted" th:text="${' · ' + a.examinerRole()}">ROLE</span>
+                                <span th:if="${a.externalExaminer()}" class="status-tag status-warning ms-1">External</span>
+                            </div>
+                            <form th:action="@{/department/examiners/assignments/{id}/remove(id=${a.id()})}" method="post"
+                                  data-confirm="Remove this confidential examiner assignment?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

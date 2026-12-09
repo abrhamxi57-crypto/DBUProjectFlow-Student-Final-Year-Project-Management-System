@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/dashboard :: layout('examiner-defenses', ~{::section})}">
+<body>
+<section>
+    <div class="surface-card">
+        <div class="surface-card-header">
+            <h2 class="h6 fw-semibold mb-0">Assigned Examination Timetable</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-clean align-middle">
+                <thead>
+                <tr>
+                    <th>Project &amp; Team</th>
+                    <th>Date &amp; Time</th>
+                    <th>Mode &amp; Venue</th>
+                    <th>Instructions</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(defenses)}">
+                    <td colspan="5" class="text-center text-muted py-4">No defense sessions scheduled for your assigned projects yet.</td>
+                </tr>
+                <tr th:each="d : ${defenses}">
+                    <td>
+                        <div class="code-text fw-semibold" th:text="${d.projectCode()}">PRJ</div>
+                        <div class="small fw-medium" th:text="${d.projectTitle()}">Title</div>
+                        <div class="small text-muted" th:text="${'Team: ' + d.teamName()}">Team</div>
+                    </td>
+                    <td class="tabular-nums small">
+                        <div class="fw-semibold" th:text="${#temporals.format(d.defenseDate(), 'yyyy-MM-dd')}">Date</div>
+                        <div class="text-muted" th:text="${d.startTime() + ' – ' + d.endTime()}">Time</div>
+                    </td>
+                    <td class="small">
+                        <div class="fw-medium" th:text="${d.defenseMode()}">IN_PERSON</div>
+                        <div class="text-muted" th:text="${d.roomDisplay() != null ? d.roomDisplay() : 'Online'}">Venue</div>
+                        <a th:if="${d.onlineMeetingUrl() != null}" th:href="${d.onlineMeetingUrl()}" target="_blank" rel="noopener" class="small">Join Online</a>
+                    </td>
+                    <td class="small text-muted" th:text="${d.instructions() != null ? d.instructions() : '—'}">Instructions</td>
+                    <td><span class="status-tag status-info" th:text="${d.status()}">SCHEDULED</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
