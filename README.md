@@ -102,4 +102,6 @@ When `APP_SEED_DEMO=true` is enabled on an empty database, `DemoDataSeeder` prov
 | Examiner (CS Internal) | `dr.selam@dbu.edu.et` | Chair Examiner on `PRJ-CS-2026-001` |
 | Examiner (IT External) | `prof.getachew@dbu.edu.et` | External Examiner on `PRJ-CS-2026-001` |
 
+PASSWORD for All: Demo@2026!
+
 > **Security Note**: `APP_SEED_DEMO` defaults to `false` in `application.yml`, `.env.example`, `Dockerfile`, and `docker-compose.yml` so production deployments never seed test users automatically.
