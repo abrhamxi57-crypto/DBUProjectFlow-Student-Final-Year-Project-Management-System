@@ -55,16 +55,14 @@ Layered modular architecture under `com.university.supervision`:
 
 ## Running Locally (Maven + PostgreSQL)
 
-1. Copy environment variables:
-   ```bash
-   cp .env.example .env
+
    ```
-2. Ensure PostgreSQL is running and database `dbu_supervision` exists.
-3. Run tests:
+1. Ensure PostgreSQL is running and database `dbu_supervision` exists.
+2. Run tests:
    ```bash
    mvn -B test
    ```
-4. Build and run on port `3000`:
+3. Build and run on port `3000`:
    ```bash
    mvn -B package -DskipTests
    APP_SEED_DEMO=true java -jar target/supervision-1.0.0.jar
@@ -79,8 +77,7 @@ Layered modular architecture under `com.university.supervision`:
 ## Running with Docker Compose
 
 ```bash
-cp .env.example .env
-# Optional: set APP_SEED_DEMO=true in .env for evaluation/demo accounts
+
 docker compose up --build -d
 ```
 
