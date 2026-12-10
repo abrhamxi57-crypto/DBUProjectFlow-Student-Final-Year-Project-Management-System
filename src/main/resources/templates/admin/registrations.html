@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pending Staff Registrations</title>
+</head>
+<body style="font-family:Arial;margin:35px;background:#f3f5f9;">
+<h1>Pending Staff Account Requests</h1>
+<p>Review Department Head, Advisor, and Examiner registration requests.</p>
+
+<p th:if="${successMessage}" th:text="${successMessage}" style="color:green"></p>
+<p th:if="${errorMessage}" th:text="${errorMessage}" style="color:red"></p>
+
+<table border="1" cellpadding="10" cellspacing="0"
+       style="background:white;border-collapse:collapse;width:100%;">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Requested role</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Email verified</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="registration : ${registrations}">
+        <td th:text="${registration.fullName}"></td>
+        <td>
+            <span th:each="role : ${registration.roles}"
+                  th:if="${role.name != 'ADMIN' and role.name != 'STUDENT'}"
+                  th:text="${role.name.replace('_', ' ')}"></span>
+        </td>
+        <td th:text="${registration.email}"></td>
+        <td th:text="${registration.department != null ? registration.department.name : 'Not assigned'}"></td>
+        <td th:text="${registration.emailVerified ? 'Yes' : 'No'}"></td>
+        <td>
+            <form th:action="@{/admin/registrations/{id}/approve(id=${registration.id})}"
+                  method="post" style="display:inline">
+                <button type="submit"
+                        th:disabled="${!registration.emailVerified}">
+                    Approve
+                </button>
+            </form>
+            <form th:action="@{/admin/registrations/{id}/reject(id=${registration.id})}"
+                  method="post" style="display:inline">
+                <button type="submit">Reject</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(registrations)}">
+        <td colspan="6">No pending staff registrations.</td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/}">Back to dashboard</a></p>
+</body>
+</html>

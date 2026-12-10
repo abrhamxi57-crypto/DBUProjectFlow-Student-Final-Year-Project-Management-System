@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Account - DBU ProjectFlow</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px #0001;
+        }
+        h1 { color: #173b70; text-align: center; }
+        label { display: block; margin-top: 14px; font-weight: bold; }
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccd2dc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #173b70;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .error {
+            background: #ffe8e8;
+            color: #a11;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .note {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .section-title {
+            margin-top: 24px;
+            padding-bottom: 8px;
+            color: #173b70;
+            border-bottom: 1px solid #ddd;
+        }
+        a { color: #173b70; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Create DBU ProjectFlow Account</h1>
+    <p class="note">
+        Select your account type and complete the relevant information.
+        You must verify your email and receive the required approval before logging in.
+    </p>
+
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/register}" method="post">
+
+        <label for="actorType">Account type</label>
+        <select id="actorType" name="actorType" required>
+            <option value="STUDENT">Student</option>
+            <option value="DEPARTMENT_HEAD">Department Head</option>
+            <option value="ADVISOR">Academic Advisor</option>
+            <option value="EXAMINER">Examiner</option>
+        </select>
+
+        <h3 class="section-title">Personal information</h3>
+
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" name="fullName"
+               required maxlength="150">
+
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               required maxlength="160">
+
+        <label for="phone">Phone number</label>
+        <input type="text" id="phone" name="phone" maxlength="40">
+
+        <label for="department">Department</label>
+        <select id="department" name="departmentId" required>
+            <option value="">Select department</option>
+            <option th:each="department : ${departments}"
+                    th:value="${department.id}"
+                    th:text="${department.name}">
+            </option>
+        </select>
+
+        <div id="studentFields">
+            <h3 class="section-title">Student information</h3>
+
+            <label for="studentIdNumber">Student ID number</label>
+            <input type="text" id="studentIdNumber" name="studentIdNumber"
+                   maxlength="50" data-required="true">
+
+            <label for="program">Academic program</label>
+            <select id="program" name="programId" data-required="true">
+                <option value="">Select academic program</option>
+                <option th:each="program : ${programs}"
+                        th:value="${program.id}"
+                        th:attr="data-department=${program.department.id}"
+                        th:text="${program.name}">
+                </option>
+            </select>
+
+            <label for="cgpa">Current CGPA (0-4)</label>
+            <input type="number" id="cgpa" name="cgpa"
+                   min="0" max="4" step="0.01" data-required="true">
+        </div>
+
+        <div id="employeeFields" hidden>
+            <h3 class="section-title">Staff information</h3>
+
+            <label for="employeeId">Employee ID</label>
+            <input type="text" id="employeeId" name="employeeId"
+                   maxlength="50" data-required="true">
+
+            <label for="specialization">Specialization</label>
+            <input type="text" id="specialization" name="specialization"
+                   maxlength="180" data-required="true">
+        </div>
+
+        <h3 class="section-title">Account security</h3>
+
+        <label for="password">Password (at least 8 characters)</label>
+        <input type="password" id="password" name="password"
+               minlength="8" required>
+
+        <label for="confirmPassword">Confirm password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword"
+               minlength="8" required>
+
+        <p class="note" id="approvalNote">
+            Student accounts require email verification and Department Head approval.
+        </p>
+
+        <button type="submit">Submit Registration</button>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;">
+        Already have an account? <a th:href="@{/login}">Sign in</a>
+    </p>
+</div>
+
+<script>
+    const actorType = document.getElementById("actorType");
+    const studentFields = document.getElementById("studentFields");
+    const employeeFields = document.getElementById("employeeFields");
+    const department = document.getElementById("department");
+    const program = document.getElementById("program");
+    const approvalNote = document.getElementById("approvalNote");
+
+    function toggleGroup(group, visible) {
+        group.hidden = !visible;
+
+        group.querySelectorAll("input, select").forEach(field => {
+            field.disabled = !visible;
+            field.required = visible && field.dataset.required === "true";
+
+            if (!visible) {
+                field.value = "";
+            }
+        });
+    }
+
+    function filterPrograms() {
+        const selectedDepartment = department.value;
+
+        Array.from(program.options).forEach(option => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden = option.dataset.department !== selectedDepartment;
+        });
+
+        if (program.selectedOptions.length > 0 &&
+                program.selectedOptions[0].hidden) {
+            program.value = "";
+        }
+    }
+
+    function updateRegistrationFields() {
+        const role = actorType.value;
+
+        const isStudent = role === "STUDENT";
+        const needsEmployeeDetails =
+            role === "ADVISOR" || role === "EXAMINER";
+
+        toggleGroup(studentFields, isStudent);
+        toggleGroup(employeeFields, needsEmployeeDetails);
+
+        if (isStudent) {
+            approvalNote.textContent =
+                "Student accounts require email verification and Department Head approval.";
+        } else {
+            approvalNote.textContent =
+                "Staff accounts require email verification and Administrator approval. Use your official university details.";
+        }
+
+        filterPrograms();
+    }
+
+    actorType.addEventListener("change", updateRegistrationFields);
+    department.addEventListener("change", filterPrograms);
+
+    updateRegistrationFields();
+</script>
+</body>
+</html>

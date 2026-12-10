@@ -18,6 +18,7 @@ public class CustomUserDetails implements UserDetails {
     private final Long departmentId;
     private final String departmentName;
     private final boolean active;
+    private final boolean enabled;
     private final List<GrantedAuthority> authorities;
 
     public CustomUserDetails(User user) {
@@ -28,6 +29,9 @@ public class CustomUserDetails implements UserDetails {
         this.departmentId = user.getDepartment() != null ? user.getDepartment().getId() : null;
         this.departmentName = user.getDepartment() != null ? user.getDepartment().getName() : "College of Computing";
         this.active = user.isActive();
+        this.enabled = user.isActive()
+                && user.isEmailVerified()
+                && "APPROVED".equals(user.getApprovalStatus());
         this.authorities = user.getRoles().stream()
                 .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getName()))
                 .collect(Collectors.toList());
@@ -61,5 +65,5 @@ public class CustomUserDetails implements UserDetails {
     public boolean isCredentialsNonExpired() { return true; }
 
     @Override
-    public boolean isEnabled() { return active; }
+    public boolean isEnabled() { return enabled; }
 }

@@ -6,3 +6,19 @@ storage/
 *.log
 .env
 .DS_Store
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-secrets.yml
+
+*.pem
+*.key
+secrets/
+
+# Backup files and folders
+*backup*/
+*.backup
+*.bak
+*.registration-backup

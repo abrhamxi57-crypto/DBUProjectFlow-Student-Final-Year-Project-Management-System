@@ -121,7 +121,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         String demoHash = passwordEncoder.encode("Demo@2026!");
 
         // System Administrator
-        User admin = createUser("admin@dbu.edu.et", "Samuel Kebede", "+251-911-000101", null, adminRole, demoHash);
+        createUser("admin@dbu.edu.et", "Samuel Kebede", "+251-911-000101", null, adminRole, demoHash);
 
         // Department Heads
         User headCs = createUser("head.cs@dbu.edu.et", "Dr. Tesfaye Worku", "+251-911-000102", csDept, headRole, demoHash);
@@ -348,7 +348,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         prop2.setTeam(team2);
         prop2.setVersionNumber(1);
         prop2.setTitle(p2.getTitle());
-        prop2.setAbstractText("Designs a GPS-enabled transit monitoring and passenger seat reservation platform tailored for Debre Berhan–Addis Ababa intercity routes.");
+        prop2.setAbstractText("Designs a GPS-enabled transit monitoring and passenger seat reservation platform tailored for Debre Berhanâ€“Addis Ababa intercity routes.");
         prop2.setBackground("Regional bus commuters experience unpredictable departure schedules and lack transparent seat availability updates.");
         prop2.setProblemStatement("Current terminal dispatch logs remain paper-based, preventing real-time arrival estimation.");
         prop2.setGeneralObjectives("Build a resilient bus telemetry, dispatch scheduling, and commuter notification portal.");
@@ -380,6 +380,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         u.setEmail(email);
         u.setFullName(fullName);
         u.setPhone(phone);
+
         u.setDepartment(dept);
         u.setPasswordHash(passwordHash);
         u.setActive(true);

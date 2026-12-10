@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Submitted</title>
+</head>
+<body style="font-family:Arial;text-align:center;padding:60px 20px;background:#f3f5f9;">
+    <h1>Registration Submitted</h1>
+    <p th:text="${successMessage}">Your registration has been submitted.</p>
+    <p>Please verify your email and wait for department or administrator approval.</p>
+    <a th:href="@{/login}">Go to Login</a>
+</body>
+</html>

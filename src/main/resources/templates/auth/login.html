@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In · DBUProjectFlow</title>
+    <title>Sign In Â· DBUProjectFlow</title>
     <link rel="icon" type="image/png" th:href="@{/images/dbu-logo.png}">
     <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
@@ -47,7 +47,13 @@
         <button type="submit" class="btn btn-primary w-100 py-2 mt-2">Sign In</button>
     </form>
 
-    <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
+    <div class="text-center mt-3">
+    <span class="small text-muted">New student?</span>
+    <a th:href="@{/register}" class="small fw-semibold text-decoration-none">
+        Create Account
+    </a>
+</div>
+<div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center small text-muted">
         <a th:href="@{/}" class="text-decoration-none text-secondary"><i class="bi bi-arrow-left me-1"></i>College Home</a>
         <span>Role-Based Access Control</span>
     </div>

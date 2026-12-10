@@ -42,7 +42,7 @@ public class SecurityConfig {
         http
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/forgot-password", "/reset-password", "/css/**", "/js/**", "/images/**", "/vendor/**", "/actuator/health", "/error").permitAll()
+                .requestMatchers("/", "/login", "/register", "/verify-email", "/registration-success", "/forgot-password", "/reset-password", "/css/**", "/js/**", "/images/**", "/vendor/**", "/actuator/health", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/department/**").hasRole("DEPARTMENT_HEAD")
                 .requestMatchers("/student/**").hasRole("STUDENT")

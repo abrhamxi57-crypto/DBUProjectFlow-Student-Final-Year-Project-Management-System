@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pending Student Registrations</title>
+</head>
+<body style="font-family:Arial;margin:35px;background:#f3f5f9;">
+<h1>Pending Student Registrations</h1>
+<p>Review student account requests from your department.</p>
+
+<p th:if="${successMessage}" th:text="${successMessage}" style="color:green"></p>
+<p th:if="${errorMessage}" th:text="${errorMessage}" style="color:red"></p>
+
+<table border="1" cellpadding="10" cellspacing="0"
+       style="background:white;border-collapse:collapse;width:100%;">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Email verified</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="registration : ${registrations}">
+        <td th:text="${registration.fullName}"></td>
+        <td th:text="${registration.email}"></td>
+        <td th:text="${registration.department != null ? registration.department.name : 'Not assigned'}"></td>
+        <td th:text="${registration.emailVerified ? 'Yes' : 'No'}"></td>
+        <td>
+            <form th:action="@{/department/registrations/{id}/approve(id=${registration.id})}"
+                  method="post" style="display:inline">
+                <button type="submit"
+                        th:disabled="${!registration.emailVerified}">
+                    Approve
+                </button>
+            </form>
+            <form th:action="@{/department/registrations/{id}/reject(id=${registration.id})}"
+                  method="post" style="display:inline">
+                <button type="submit">Reject</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(registrations)}">
+        <td colspan="5">No pending student registrations.</td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/}">Back to dashboard</a></p>
+<script>
+/* DBU_REGISTRATION_AUTO_REFRESH */
+(function () {
+    window.setInterval(function () {
+        if (document.visibilityState === "visible") {
+            window.location.reload();
+        }
+    }, 5000);
+})();
+</script>
+</body>
+</html>
